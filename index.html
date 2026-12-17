@@ -212,6 +212,16 @@ blockquote cite{display:block;font:500 .85rem var(--font-body);color:var(--muted
 .compare[data-mode="generic"] .generic{display:block}
 .compare[data-mode="generic"] .own{display:none}
 .anti{columns:2 220px;margin:14px 0 0;padding-left:1.1rem;font-size:.9rem;color:var(--muted)}
+.anti li{transition:color 200ms, background 200ms;border-radius:4px;padding:0 4px}
+.anti li.hit{color:var(--bad);background:color-mix(in oklab, var(--bad) 12%, transparent);font-weight:600}
+.generic{user-select:none;-webkit-user-select:none;cursor:pointer;position:relative}
+.generic [data-a]{cursor:pointer;border-radius:6px;transition:outline-color 150ms}
+.generic .hit{outline:2px dashed #FF8E85;outline-offset:4px}
+.generic.hit{outline:2px dashed #FF8E85;outline-offset:-6px}
+.generic [role=button]:focus-visible{outline:2px solid #FF8E85;outline-offset:4px}
+.generic-tip{margin:18px 0 0;font:500 .8rem var(--font-body);color:#9A9AC0}
+.anti-why{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--bad);background:color-mix(in oklab, var(--bad) 8%, var(--surface));border-radius:0 max(4px, calc(var(--r) - 8px)) max(4px, calc(var(--r) - 8px)) 0;font-size:.92rem}
+.anti-why b{color:var(--bad)}
 
 /* ---------- Radio concéntrico ---------- */
 .radius-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
@@ -582,18 +592,19 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
     <!-- ===================== IDENTIDAD ===================== -->
     <section id="identidad" aria-labelledby="id-t">
       <h2 id="id-t">Identidad propia vs. web genérica hecha con IA</h2>
-      <p class="lead">Misma información, dos tratamientos. La versión genérica junta casi todos los patrones que evito; la propia usa la paleta, tipografía y tono del proyecto, con datos verificables.</p>
+      <p class="lead">Misma información, dos tratamientos. La versión genérica junta a propósito los patrones típicos de una web hecha por IA sin dirección; la propia usa la paleta, tipografía y tono del proyecto, con datos verificables. En la genérica, toca cada elemento para ver qué error es y por qué evitarlo.</p>
       <div class="seg" role="group" aria-label="Versión">
         <button type="button" data-mode="own" aria-pressed="true">Identidad propia</button>
         <button type="button" data-mode="generic" aria-pressed="false">Genérica (antipatrón)</button>
       </div>
       <div class="compare" id="compare" data-mode="own">
-        <div class="generic" aria-hidden="true">
-          <span class="pill">✨ Nuevo · Potenciado por IA</span>
-          <h4>Gestiona tu inventario <em>sin esfuerzo</em></h4>
-          <p style="opacity:.7">La plataforma todo-en-uno para equipos modernos.</p>
-          <div class="glass"><div class="big">10x</div><div style="opacity:.7">más rápido que la competencia</div></div>
-          <div class="row"><span>Comenzar gratis →</span><span>Ver demo →</span></div>
+        <div class="generic" data-a="neon">
+          <span class="pill" data-a="pill" tabindex="0" role="button">✨ Nuevo · Potenciado por IA</span>
+          <h4><span data-a="font" tabindex="0" role="button">Gestiona tu inventario</span> <em data-a="italic" tabindex="0" role="button">sin esfuerzo</em></h4>
+          <p style="opacity:.7"><span data-a="mkt" tabindex="0" role="button">La plataforma todo-en-uno para equipos modernos.</span></p>
+          <div class="glass" data-a="glass"><div class="big" data-a="big" tabindex="0" role="button">10x</div><div style="opacity:.7" data-a="fake" tabindex="0" role="button">más rápido que la competencia</div></div>
+          <div class="row" data-a="hero2"><span data-a="grad" tabindex="0" role="button">Comenzar gratis →</span><span data-a="arrows" tabindex="0" role="button">Ver demo →</span></div>
+          <p class="generic-tip">Toca cualquier elemento para ver qué antipatrón es.</p>
         </div>
         <div class="own">
           <div class="own-head"><h4>Registro de equipos · Bodega</h4><span class="note">Ejemplo de interfaz</span></div>
@@ -608,11 +619,12 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
           <p class="note" style="margin:10px 0 0">El estado se lee por la palabra, no solo por el color (checklist #13).</p>
         </div>
       </div>
+      <p class="anti-why" id="antiWhy" aria-live="polite" hidden></p>
       <ul class="anti">
-        <li>Degradados decorativos</li><li>Fondo oscuro con neón</li><li>Crema + serif + terracota</li><li>Palabra en cursiva en el título</li>
-        <li>Cabecera XL con 2 botones</li><li>Pastilla sobre el título</li><li>Efecto cristal</li><li>Cifras gigantes inventadas</li>
-        <li>Tres tarjetas iguales</li><li>Tarjetas anidadas</li><li>Flechas repetidas</li><li>Marketing genérico</li>
-        <li>Inter y Geist</li><li>Iconos genéricos</li><li>Numeración decorativa</li><li>Actividad ficticia</li>
+        <li data-a="grad">Degradados decorativos</li><li data-a="neon">Fondo oscuro con neón</li><li>Crema + serif + terracota</li><li data-a="italic">Palabra en cursiva en el título</li>
+        <li data-a="hero2">Cabecera XL con 2 botones</li><li data-a="pill">Pastilla sobre el título</li><li data-a="glass">Efecto cristal</li><li data-a="big">Cifras gigantes inventadas</li>
+        <li>Tres tarjetas iguales</li><li>Tarjetas anidadas</li><li data-a="arrows">Flechas repetidas</li><li data-a="mkt">Marketing genérico</li>
+        <li data-a="font">Inter y Geist</li><li>Iconos genéricos</li><li>Numeración decorativa</li><li data-a="fake">Actividad ficticia</li>
       </ul>
     </section>
 
@@ -1258,7 +1270,33 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
   $$('#identidad .seg button').forEach(b => b.addEventListener('click', () => {
     $$('#identidad .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#compare').dataset.mode = b.dataset.mode;
+    if (b.dataset.mode === 'own') { $('#antiWhy').hidden = true; $$('.anti li, .generic .hit, .generic.hit').forEach(x => x.classList.remove('hit')); }
   }));
+  // Cada elemento del antipatrón explica qué vicio es y por qué evitarlo
+  (function(){
+    const why = {
+      neon: ['Fondo oscuro con neón', 'es la estética por defecto de las landings hechas con IA; no dice nada del proyecto.'],
+      pill: ['Pastilla sobre el título', 'el “✨ Nuevo” no informa nada y empuja el título hacia abajo.'],
+      font: ['Inter y Geist', 'son correctas, pero están en todas partes: con ellas la web no tiene voz propia.'],
+      italic: ['Palabra en cursiva en el título', 'la palabra destacada con degradado es un recurso gastado que no aporta significado.'],
+      mkt: ['Marketing genérico', '“todo-en-uno para equipos modernos” sirve para cualquier producto; no dice qué hace este.'],
+      glass: ['Efecto cristal', 'el desenfoque de fondo decora pero baja el contraste y la legibilidad.'],
+      big: ['Cifras gigantes inventadas', 'un “10x” sin fuente resta credibilidad. Solo cifras reales y verificables.'],
+      fake: ['Actividad ficticia', 'comparaciones o logros sin respaldo; si no es un dato verdadero, no va.'],
+      grad: ['Degradados decorativos', 'el degradado en botones no ayuda a decidir; el color debe comunicar la acción principal.'],
+      arrows: ['Flechas repetidas', 'poner “→” en todos los botones les quita fuerza; úsala solo donde indique avance.'],
+      hero2: ['Cabecera XL con 2 botones', 'dos llamadas iguales compiten entre sí (ley de Hick). Mejor una acción principal clara.']
+    };
+    const gen = $('#compare .generic'), out = $('#antiWhy');
+    function show(el){
+      const k = el.dataset.a; if (!why[k]) return;
+      $$('.generic .hit, .generic.hit, .anti li.hit').forEach(x => x.classList.remove('hit'));
+      el.classList.add('hit'); const li = $(`.anti li[data-a="${k}"]`); if (li) li.classList.add('hit');
+      out.hidden = false; out.innerHTML = `<b>${why[k][0]}:</b> ${why[k][1]}`;
+    }
+    gen.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el) show(el); });
+    gen.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.a) { e.preventDefault(); show(e.target); } });
+  })();
 
   /* ---------- Radio concéntrico ---------- */
   function radius(){
