@@ -9,7 +9,6 @@ Es un sitio **estático**: un solo `index.html`, sin dependencias ni build. Tien
 | Archivo | Para qué sirve |
 |---|---|
 | `index.html` | La bitácora completa (HTML + CSS + JS) |
-| `mapa.html` | Modo mapa: un pueblo medieval que se recorre caminando; cada lugar abre una lección |
 | `404.html` | Página de error propia; GitHub Pages la usa sola |
 | `og-image.png` | Imagen de vista previa al compartir (1200×630) |
 | `robots.txt` y `sitemap.xml` | Indexación en buscadores |
