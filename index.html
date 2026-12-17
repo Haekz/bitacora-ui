@@ -429,9 +429,10 @@ mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inheri
 /* ---------- Transiciones nuevas ---------- */
 .odo-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .odo{display:inline-flex;font:600 2.1rem/1 var(--font-mono);font-feature-settings:"tnum" 1,"zero" 1;color:var(--ink)}
-.odo .d{display:inline-block;height:1em;overflow:hidden}
+.odo .d{display:inline-block;height:1em;width:1ch;overflow:hidden;transition:width 620ms var(--ease-out)}
+.odo .d.blank{width:0}
 .odo .d>span{display:flex;flex-direction:column;transition:transform 620ms var(--ease-out)}
-.odo .d>span>i{font-style:normal;height:1em;line-height:1}
+.odo .d>span>i{font-style:normal;height:1em;line-height:1;flex:none}
 .odo-opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .odo-opts .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in oklab, var(--accent) 10%, var(--surface))}
 
@@ -865,7 +866,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
       <article class="demo">
         <div class="demo-text">
           <h3>Elevar al arrastrar y pila con contador</h3>
-          <p>Selecciona varios archivos (clic) y arrastra uno: se elevan (escala y sombra) y se agrupan en una pila con el número de elementos. Funciona en ambas direcciones.</p>
+          <p>Selecciona varios archivos (clic) y arrastra uno: se elevan (escala y sombra) y se agrupan en una pila con el número de elementos. Para sacarlos de la carpeta, arrástralos fuera de ella.</p>
           <p class="use"><strong>Úsalo en:</strong> gestores de archivos, tableros kanban, galerías.</p>
         </div>
         <div class="stage">
@@ -878,7 +879,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
             </ul>
             <div class="md-drop" id="mdDrop"><p>Carpeta “Archivo 2026”</p><ul></ul></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="mdMove" type="button">Mover seleccionados</button><button class="btn" id="mdReset" type="button">Restaurar</button></div>
+          <button class="btn" id="mdMove" type="button" style="margin-top:12px">Mover seleccionados</button>
         </div>
       </article>
 
@@ -1487,14 +1488,14 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       if (!pressed) return;
       if (!dragging) toggle(pressed);
       else {
-        if (overDrop(e.clientX, e.clientY)) moveTo(dropList); else if (inside(src, e.clientX, e.clientY)) moveTo(src);
+        // soltar en la carpeta = guardar; soltar fuera de ella = sacar y devolver a la lista
+        if (overDrop(e.clientX, e.clientY)) moveTo(dropList); else moveTo(src);
         $$('.md-item.dragging').forEach(s => s.classList.remove('dragging'));
         ghost && ghost.remove(); ghost = null; drop.classList.remove('over');
       }
       pressed = null; dragging = false;
     });
     drop.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
-    $('#mdReset').addEventListener('click', () => { $$('.md-item', drop).forEach(it => { it.setAttribute('aria-selected','false'); src.appendChild(it); }); });
     src.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
     $('#mdMove').addEventListener('click', moveSelected);
   })();
@@ -1693,25 +1694,28 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
   /* ---------- Odómetro ---------- */
   (function(){
     const el = $('#odo'), price = { 3: 89700, 4: 119600, 5: 149500 };
-    const fmt = n => '$' + n.toLocaleString('es-CL');
-    let cur = '';
-    function render(str){
-      if (str.length !== cur.length) {
-        el.innerHTML = [...str].map(c => /\d/.test(c)
-          ? `<span class="d"><span>${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}</span></span>`
-          : `<span>${c}</span>`).join('');
-        el.querySelectorAll('.d>span').forEach(s => s.style.transition = 'none');
-      }
-      const cols = el.querySelectorAll('.d>span'); let k = 0;
-      [...str].forEach(c => { if (/\d/.test(c)) cols[k++].style.transform = `translateY(-${c}em)`; });
-      el.setAttribute('aria-label', 'Total ' + str);
-      if (str.length !== cur.length) requestAnimationFrame(() => cols.forEach(s => s.style.transition = ''));
-      cur = str;
+    const DIG = 6; // columnas fijas: los dígitos nunca se recrean, siempre giran
+    const tpl = ['$', 'd', 'd', 'd', '.', 'd', 'd', 'd'];
+    el.innerHTML = tpl.map(c => c === 'd'
+      ? `<span class="d"><span>${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}<i></i></span></span>`
+      : `<span>${c}</span>`).join('');
+    const cols = [...el.querySelectorAll('.d')];
+    cols.forEach((c, i) => c.firstElementChild.style.transitionDelay = (DIG - 1 - i) * 40 + 'ms');
+    function render(n, instant){
+      const digits = String(n).padStart(DIG, ' ');
+      cols.forEach((c, i) => {
+        const ch = digits[i], pos = ch === ' ' ? 10 : +ch, inner = c.firstElementChild;
+        if (instant) inner.style.transition = 'none';
+        inner.style.transform = `translateY(-${pos}em)`;
+        c.classList.toggle('blank', ch === ' ');
+        if (instant) { void inner.offsetWidth; inner.style.transition = ''; }
+      });
+      el.setAttribute('aria-label', 'Total $' + n.toLocaleString('es-CL'));
     }
     $$('.odo-opts .btn').forEach(b => b.addEventListener('click', () => {
-      $$('.odo-opts .btn').forEach(x => x.setAttribute('aria-pressed', x === b)); render(fmt(price[b.dataset.p]));
+      $$('.odo-opts .btn').forEach(x => x.setAttribute('aria-pressed', x === b)); render(price[b.dataset.p]);
     }));
-    render(fmt(price[3]));
+    render(price[3], true);
   })();
 
   /* ---------- Avisos apilados ---------- */
