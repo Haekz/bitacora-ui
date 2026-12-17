@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haekz.github.io/bitacora-ui/sitemap.xml
