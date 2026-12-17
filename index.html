@@ -337,7 +337,7 @@ mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inheri
 .tasks input:checked+span{text-decoration:line-through;color:var(--muted)}
 .particle{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none;z-index:50}
 
-.md{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:12px;user-select:none;-webkit-user-select:none}
 @media (max-width:520px){.md{grid-template-columns:1fr}}
 .md-list,.md-drop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-height:40px}
 .md-item{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);cursor:pointer;user-select:none;touch-action:none;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;transition:opacity .15s, border-color .15s}
@@ -1459,7 +1459,13 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     const toggle = it => it.setAttribute('aria-selected', it.getAttribute('aria-selected') !== 'true');
     function moveTo(list){ selected().forEach(it => { it.setAttribute('aria-selected','false'); it.classList.remove('dragging'); list.appendChild(it); }); }
     function moveSelected(){ selected().forEach(it => { const to = it.parentElement === src ? dropList : src; it.setAttribute('aria-selected','false'); to.appendChild(it); }); }
+    function cleanup(){
+      $$('.md-item.dragging').forEach(s => s.classList.remove('dragging'));
+      $$('.md-ghost').forEach(g => g.remove()); ghost = null; drop.classList.remove('over');
+      pressed = null; dragging = false;
+    }
     function makeGhost(items){
+      $$('.md-ghost').forEach(g => g.remove());
       ghost = document.createElement('div'); ghost.className = 'md-ghost';
       items.slice(0,3).reverse().forEach((it, i, arr) => {
         const c = document.createElement('div'); c.className = 'gc'; c.textContent = items[0].textContent.trim();
@@ -1472,7 +1478,9 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     const inside = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
     const overDrop = (x, y) => inside(drop, x, y);
     document.addEventListener('pointerdown', e => {
-      const it = e.target.closest('.md-item'); if (!it) return;
+      const it = e.target.closest('.md-item'); if (!it || e.button > 0) return;
+      e.preventDefault(); // evita que el navegador seleccione texto o inicie su propio arrastre
+      it.focus({ preventScroll: true });
       pressed = it; startX = e.clientX; startY = e.clientY; dragging = false; it.setPointerCapture(e.pointerId);
     });
     document.addEventListener('pointermove', e => {
@@ -1486,15 +1494,15 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     });
     document.addEventListener('pointerup', e => {
       if (!pressed) return;
-      if (!dragging) toggle(pressed);
-      else {
-        // soltar en la carpeta = guardar; soltar fuera de ella = sacar y devolver a la lista
-        if (overDrop(e.clientX, e.clientY)) moveTo(dropList); else moveTo(src);
-        $$('.md-item.dragging').forEach(s => s.classList.remove('dragging'));
-        ghost && ghost.remove(); ghost = null; drop.classList.remove('over');
-      }
-      pressed = null; dragging = false;
+      if (!dragging) { toggle(pressed); pressed = null; return; }
+      // soltar en la carpeta = guardar; soltar fuera de ella = sacar y devolver a la lista
+      if (overDrop(e.clientX, e.clientY)) moveTo(dropList); else moveTo(src);
+      cleanup();
     });
+    // si el navegador interrumpe el gesto (cambio de ventana, menú, arrastre nativo), no deja fantasmas
+    document.addEventListener('pointercancel', () => { if (pressed) cleanup(); });
+    addEventListener('blur', () => { if (pressed) cleanup(); });
+    $('#mdSrc').parentElement.addEventListener('dragstart', e => e.preventDefault());
     drop.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
     src.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
     $('#mdMove').addEventListener('click', moveSelected);
