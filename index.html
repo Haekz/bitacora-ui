@@ -259,10 +259,10 @@ blockquote cite{display:block;font:500 .85rem var(--font-body);color:var(--muted
 .reveal-pair>div{border:1px dashed var(--line);border-radius:var(--r-in);padding:12px;min-height:118px}
 .reveal-pair h4{margin:0 0 8px;font-size:.8rem;color:var(--muted);font-weight:600}
 .rv{display:block;font-family:var(--font-head);font-weight:var(--head-weight);font-size:1.15rem;line-height:1.25}
-.reveal-fade .rv{opacity:0;transition:opacity 600ms var(--ease-out)}
-.reveal-mask .rv{clip-path:inset(100% 0 0 0);transform:translateY(14px);transition:clip-path 650ms var(--ease-out), transform 650ms var(--ease-out)}
-.reveal-mask .rv:nth-child(3){transition-delay:90ms}.reveal-mask .rv:nth-child(4){transition-delay:180ms}
-.reveal-fade .rv:nth-child(3){transition-delay:90ms}.reveal-fade .rv:nth-child(4){transition-delay:180ms}
+.reveal-fade .rv{opacity:0;transition:opacity 1200ms var(--ease-out)}
+.reveal-mask .rv{clip-path:inset(100% 0 0 0);transform:translateY(18px);transition:clip-path 1200ms var(--ease-out), transform 1200ms var(--ease-out)}
+.reveal-mask .rv:nth-child(3){transition-delay:250ms}.reveal-mask .rv:nth-child(4){transition-delay:500ms}
+.reveal-fade .rv:nth-child(3){transition-delay:250ms}.reveal-fade .rv:nth-child(4){transition-delay:500ms}
 .play .reveal-fade .rv{opacity:1}
 .play .reveal-mask .rv{clip-path:inset(0 0 0 0);transform:none}
 .reset .rv{transition:none!important}
@@ -715,7 +715,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
           <p>La máscara (<code>clip-path</code>) hace que el texto “emerja” desde una línea. El fundido solo cambia opacidad y se siente plano.</p>
           <p class="use"><strong>Úsalo en:</strong> títulos de sección al entrar en pantalla, una vez por página.</p>
           <details class="code"><summary>Código clave</summary><pre><code>.rv { clip-path: inset(100% 0 0 0); transform: translateY(14px);
-      transition: clip-path 650ms var(--ease-out), transform 650ms var(--ease-out) }
+      transition: clip-path 1200ms var(--ease-out), transform 1200ms var(--ease-out) }
 .play .rv { clip-path: inset(0); transform: none }</code></pre></details>
         </div>
         <div class="stage" id="revealStage">
