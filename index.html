@@ -1194,13 +1194,23 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     <!-- ===================== CHECKLIST ===================== -->
     <section id="checklist" aria-labelledby="c-t">
       <h2 id="c-t">Checklists antes de publicar</h2>
-      <p class="lead">Dos revisiones: una visual y otra técnica. El avance se guarda en este navegador.</p>
+      <p class="lead">Tres revisiones: visual, seguridad y técnica. El avance se guarda en este navegador.</p>
       <div class="chk-group" id="grpPulido">
         <h3>Pulido visual</h3>
         <div class="chk-progress">
           <div class="chk-bar" aria-hidden="true"><i></i></div>
           <span class="mono chk-count" aria-live="polite"></span>
           <button class="btn" id="guides" type="button" aria-pressed="false">Mostrar guías de alineación</button>
+          <button class="btn chk-reset" type="button">Desmarcar</button>
+        </div>
+        <ul class="chk"></ul>
+      </div>
+      <div class="chk-group" id="grpSec">
+        <h3>Seguridad</h3>
+        <p class="note">Riesgos típicos de una app hecha con IA. En Django, <code>python manage.py check --deploy</code> revisa gran parte de forma automática.</p>
+        <div class="chk-progress">
+          <div class="chk-bar" aria-hidden="true"><i></i></div>
+          <span class="mono chk-count" aria-live="polite"></span>
           <button class="btn chk-reset" type="button">Desmarcar</button>
         </div>
         <ul class="chk"></ul>
@@ -1733,6 +1743,29 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     }
     setup('#grpPulido', pulido, 'bit-chk2');
     setup('#grpSeo', seo, 'bit-seo');
+    const seguridad = [
+      ['API key expuesta', 'Claves en variables de entorno; .env en .gitignore; nunca en el frontend.'],
+      ['Contraseña débil', 'Largo mínimo y validadores (AUTH_PASSWORD_VALIDATORS).'],
+      ['Secuestro de sesión', 'Cookies Secure, HttpOnly y SameSite; renovar la sesión al iniciar sesión.'],
+      ['Robo de cookies', 'Escapar todo lo que se muestra (contra XSS) y definir una CSP.'],
+      ['Admin sin contraseña', '@login_required, permisos por rol y cambiar la ruta /admin/.'],
+      ['Backdoor', 'Revisar el código generado por IA: sin rutas ni usuarios de prueba ocultos.'],
+      ['Inyección SQL', 'ORM o consultas parametrizadas; nunca concatenar texto.'],
+      ['Base de datos sin RLS', 'En Supabase, activar Row Level Security en todas las tablas.'],
+      ['Bucket público', 'Almacenamiento privado y archivos con URLs firmadas.'],
+      ['Fuga de datos', 'Devolver solo los campos necesarios; DEBUG=False en producción.'],
+      ['Prompt injection', 'La entrada del usuario es dato, no instrucción; la IA sin acceso a datos sensibles.'],
+      ['Paquete infectado', 'Verificar el nombre exacto, fijar versiones y correr pip-audit / npm audit.'],
+      ['Bugs', 'Pruebas y revisión de código antes de desplegar.'],
+      ['DDoS y bots', 'Rate limiting, CAPTCHA en formularios y Cloudflare delante.'],
+      ['Man in the middle', 'Solo HTTPS y HSTS activado.'],
+      ['Back attack', 'Cerrar puertos que no se usan y revisar logs.'],
+      ['Clickjacking', 'X-Frame-Options: DENY (Django lo trae activo).'],
+      ['Ransomware', 'Respaldos automáticos fuera del servidor y restauración probada.'],
+      ['Phishing y suplantación', '2FA; publicar solo dominios y perfiles oficiales.'],
+      ['Caballo de Troya', 'No ejecutar archivos ni instaladores de origen dudoso.']
+    ];
+    setup('#grpSec', seguridad, 'bit-sec');
     const g = $('#guides'); g.addEventListener('click', () => { const on = document.body.classList.toggle('guides'); g.setAttribute('aria-pressed', on); g.textContent = on ? 'Ocultar guías' : 'Mostrar guías de alineación'; });
   })();
 
