@@ -538,6 +538,14 @@ kbd{font-size:.78rem;padding:1px 6px;border:1px solid var(--line);border-bottom-
 @media (max-width:420px){.docs li{grid-template-columns:1fr;gap:2px}}
 .chk-group+.chk-group{margin-top:36px}
 
+/* ---------- Versiones ---------- */
+.versions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:14px 0 0;padding:3px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:max(4px, calc(var(--r) - 4px));background:var(--surface);font-size:.88rem}
+.versions span{color:var(--muted);font-weight:600;padding:0 8px}
+.versions a{padding:6px 12px;border-radius:max(3px, calc(var(--r) - 8px));color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+.versions a:hover{background:color-mix(in oklab, var(--accent) 8%, transparent)}
+.versions a[aria-current]{background:var(--accent);color:var(--on-accent)}
+.version-note{margin:12px 0 0;padding:10px 14px;max-width:62ch;border-left:3px solid var(--accent);background:color-mix(in oklab, var(--accent) 6%, var(--surface));border-radius:0 max(4px, calc(var(--r) - 8px)) max(4px, calc(var(--r) - 8px)) 0;font-size:.92rem}
+/* fin versiones */
 footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
 </style>
 </head>
@@ -583,6 +591,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
     <section aria-labelledby="intro-t" style="padding-top:0">
       <h1 id="intro-t">Laboratorio personal de UI/UX</h1>
       <p class="lead">Referencia viva de las reglas de diseño que aplico en mis proyectos web. Cada sección tiene una demo que se puede tocar, cuándo usarla y el código clave. Cambia el <strong>arquetipo</strong> arriba para ver cómo los mismos componentes adoptan otra identidad, o busca cualquier demo con <kbd>Ctrl</kbd> <kbd>K</kbd>.</p>
+      <nav class="versions" aria-label="Versiones de la bitácora"><span>Versión</span><a href="index.html" aria-current="page">Base</a><a href="variantes/uiverse.html">Uiverse</a><a href="variantes/watermelon.html">Watermelon + 60fps</a></nav>
       <blockquote><p>“Lo que más se usa, menos se anima.”</p><cite>Regla de dosificación de animaciones</cite></blockquote>
       <details class="mobile-toc"><summary class="chip">Ir a una sección</summary>
         <p style="margin-top:8px"><a href="#identidad">Identidad</a> · <a href="#radio">Radio</a> · <a href="#micro">Microinteracciones</a> · <a href="#menus">Menús</a> · <a href="#leyes">Leyes UX</a> · <a href="#efectos">Efectos</a> · <a href="#metodo">Método</a> · <a href="#checklist">Checklists</a></p>

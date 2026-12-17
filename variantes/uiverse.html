@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-arq="taller" data-lib="uiverse">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora de interfaz (Uiverse) · Benjamín Nicovani</title>
+<meta name="description" content="Laboratorio personal de UI/UX: microinteracciones, transiciones, menús, leyes de usabilidad, efectos web y checklists de pulido y SEO, con demos en vivo.">
+<meta name="theme-color" content="#F1F2EC">
+<!-- Open Graph: si el repo no se llama bitacora-ui, cambia la URL en og:image, og:url y canonical -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bitácora de interfaz · Benjamín Nicovani">
+<meta property="og:description" content="Demos en vivo de microinteracciones, menús, leyes UX, efectos web y checklists antes de publicar.">
+<meta property="og:image" content="https://haekz.github.io/bitacora-ui/og-image.png">
+<meta property="og:url" content="https://haekz.github.io/bitacora-ui/variantes/uiverse.html">
+<link rel="canonical" href="https://haekz.github.io/bitacora-ui/variantes/uiverse.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%232346C8%22/%3E%3Cpath d=%22M9 8h8a5 5 0 0 1 0 10H9zM9 18h9a5 5 0 0 1 0 10H9z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Tema y arquetipo guardados (antes de pintar, para evitar parpadeo)
+  (function(){
+    var r=document.documentElement,t,a;
+    try{t=localStorage.getItem('bit-theme');a=localStorage.getItem('bit-arq');}catch(e){}
+    r.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    if(a) r.dataset.arq=a;
+  })();
+</script>
+<style>
+/* =========================================================
+   1. TOKENS — cada arquetipo define acento, tipografía y radio.
+   Los neutros se TIÑEN con el acento (checklist #3).
+   ========================================================= */
+:root{
+  --hue:#2346C8; --hue-d:#93A8FF;
+  --base-l:#F2F3EE; --base-d:#121413;
+  --font-head:"Bricolage Grotesque", system-ui, sans-serif;
+  --font-body:"Public Sans", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, monospace;
+  --r:14px;
+  --head-weight:700;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+html[data-arq="artesanal"]{ --hue:#2F6B45; --hue-d:#8CCB9E; --base-l:#F1EFE8; --r:18px; }
+html[data-arq="institucional"]{ --hue:#0A6C76; --hue-d:#6CC9D1; --base-l:#F1F4F5; --r:8px; --font-head:"Public Sans", system-ui, sans-serif; }
+html[data-arq="dashboard"]{ --hue:#4B3BC4; --hue-d:#A99CFF; --base-l:#EFF0F3; --r:6px; --font-head:"Public Sans", system-ui, sans-serif; --head-weight:600; }
+html[data-arq="editorial"]{ --hue:#A3123A; --hue-d:#FF8FA8; --base-l:#F3F2EF; --r:2px; --font-head:"Newsreader", Georgia, serif; --head-weight:600; }
+
+html[data-theme="light"]{
+  --accent:var(--hue);
+  --on-accent:#FFFFFF;
+  --paper:color-mix(in oklab, var(--hue) 3%, var(--base-l));
+  --surface:color-mix(in oklab, #FFFFFF 65%, var(--paper));
+  --ink:color-mix(in oklab, var(--hue) 14%, #151715);
+  --muted:color-mix(in oklab, var(--hue) 12%, #545955);
+  --line:color-mix(in oklab, var(--hue) 10%, #D2D4CD);
+  --ok:#1C7343; --bad:#A8261E;
+  --shadow:0 1px 2px color-mix(in oklab, var(--hue) 18%, transparent),
+           0 10px 28px -14px color-mix(in oklab, var(--hue) 35%, transparent);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --accent:var(--hue-d);
+  --on-accent:#10131A;
+  --paper:color-mix(in oklab, var(--hue) 7%, var(--base-d));
+  --surface:color-mix(in oklab, #FFFFFF 5%, var(--paper));
+  --ink:color-mix(in oklab, var(--hue-d) 10%, #E8EAE5);
+  --muted:color-mix(in oklab, var(--hue-d) 12%, #A0A6A1);
+  --line:color-mix(in oklab, var(--hue-d) 14%, #2C302D);
+  --ok:#6FD39A; --bad:#FF8E85;
+  --shadow:0 1px 2px color-mix(in oklab, #000 50%, transparent),
+           0 12px 30px -16px color-mix(in oklab, var(--paper) 40%, #000);
+  color-scheme:dark;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100svh;background:var(--paper);color:var(--ink);
+  font:400 16px/1.6 var(--font-body);overflow-x:clip;
+}
+h1,h2,h3{font-family:var(--font-head);font-weight:var(--head-weight);line-height:1.15;margin:0 0 .5rem;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(1.9rem,4vw,2.6rem)}
+h2{font-size:clamp(1.45rem,3vw,1.9rem)}
+h3{font-size:1.12rem}
+p{margin:0 0 .75rem;text-wrap:pretty}
+a{color:var(--accent);text-underline-offset:3px}
+code,pre,kbd,.mono{font-family:var(--font-mono);font-feature-settings:"zero" 1} /* checklist #6: cero con barra */
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px} /* checklist #10 */
+::selection{background:color-mix(in oklab, var(--accent) 30%, transparent)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Cambio de tema expandiéndose desde el punto pulsado */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* =========================================================
+   3. LAYOUT
+   ========================================================= */
+.topbar{
+  position:sticky;top:0;z-index:20;background:color-mix(in oklab, var(--paper) 92%, transparent);
+  border-bottom:1px solid var(--line);backdrop-filter:saturate(1.2);
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--font-head);font-weight:var(--head-weight);font-size:1.05rem;margin-right:auto;white-space:nowrap}
+.brand small{font:500 .8rem var(--font-body);color:var(--muted);margin-left:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px}
+.toc{position:sticky;top:72px;align-self:start;padding-top:40px}
+.toc p{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:block;padding:6px 10px;border-radius:max(4px, calc(var(--r) - 8px));color:var(--ink);text-decoration:none;font-size:.94rem}
+.toc a:hover{background:color-mix(in oklab, var(--accent) 8%, transparent)}
+.toc a.is-active{background:color-mix(in oklab, var(--accent) 14%, transparent);color:var(--accent);font-weight:600}
+main{min-width:0;padding:40px 0 80px}
+section{padding-top:24px;margin-bottom:64px;scroll-margin-top:70px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:62ch}
+.mobile-toc{display:none}
+@media (max-width: 900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{display:none}
+  .mobile-toc{display:block;margin:20px 0 0}
+  .brand small{display:none}
+}
+@media (max-width: 560px){
+  .topbar-in{flex-wrap:nowrap;gap:8px;padding:8px 14px}
+  .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.98rem}
+  #arq{max-width:128px;padding:0 8px}
+  #theme{padding:0;width:44px}
+  #theme-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+/* =========================================================
+   4. COMPONENTES
+   ========================================================= */
+.btn{
+  --pad:10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 16px;border-radius:max(4px, calc(var(--r) - 4px));
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  font:600 .95rem var(--font-body);cursor:pointer;white-space:nowrap; /* checklist #4 */
+  transition:background .15s, border-color .15s, transform .15s var(--ease-out);
+}
+.btn:hover{border-color:color-mix(in oklab, var(--accent) 40%, var(--line))}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn-primary:hover{background:color-mix(in oklab, var(--accent) 88%, var(--ink))}
+.btn-danger{color:var(--bad);border-color:color-mix(in oklab, var(--bad) 35%, var(--line))}
+.btn[disabled]{opacity:.6;cursor:default}
+select,input[type="text"],input[type="password"]{
+  min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:max(4px, calc(var(--r) - 4px));
+  background:var(--surface);color:var(--ink);font:500 .95rem var(--font-body);
+}
+.chip{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in oklab, var(--accent) 12%, transparent);color:var(--accent)}
+.note{font-size:.88rem;color:var(--muted)}
+
+/* Fila de demo: texto + escenario */
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;padding:28px 0;border-top:1px solid var(--line);align-items:start}
+.demo:first-of-type{border-top:0}
+.demo-text h3{margin-bottom:.35rem}
+.demo-text p{color:var(--muted);font-size:.96rem}
+.use{font-size:.88rem}
+.use strong{color:var(--ink)}
+@media (max-width: 760px){ .demo{grid-template-columns:minmax(0,1fr);gap:16px} }
+.demo-text,.stage{min-width:0}
+
+/* Escenario con radio concéntrico: interior = max(4px, R − padding − borde) */
+.stage{
+  --pad:16px;
+  position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--pad);box-shadow:var(--shadow);min-height:120px;
+}
+.stage{--r-in:max(4px, calc(var(--r) - var(--pad) - 1px))}
+.stage .inner{border-radius:var(--r-in)}
+
+details.code{margin-top:.5rem}
+details.code summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--accent);width:max-content}
+pre{margin:.6rem 0 0;padding:12px 14px;background:color-mix(in oklab, var(--ink) 5%, var(--paper));border:1px solid var(--line);border-radius:max(4px, calc(var(--r) - 6px));overflow:auto;font-size:.8rem;line-height:1.55;max-width:100%}
+blockquote{margin:1.25rem 0;padding:0;font-family:var(--font-head);font-size:1.15rem;max-width:56ch;hanging-punctuation:first last}
+@supports not (hanging-punctuation:first){ blockquote p{text-indent:-.42em} } /* checklist #16 */
+blockquote cite{display:block;font:500 .85rem var(--font-body);color:var(--muted);margin-top:.4rem;font-style:normal}
+
+/* ---------- Identidad vs genérica ---------- */
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:max(4px, calc(var(--r) - 4px));padding:3px;background:var(--surface);gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 .9rem var(--font-body);padding:8px 14px;border-radius:max(3px, calc(var(--r) - 8px));cursor:pointer;min-height:38px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.compare{margin-top:14px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.generic{display:none;background:#0B0B14;color:#E9E9FF;padding:36px 24px;text-align:center;font-family:Inter, Arial, sans-serif}
+.generic .pill{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(160,120,255,.15);border:1px solid rgba(160,120,255,.4);font-size:.8rem;margin-bottom:14px}
+.generic h4{font-size:2rem;margin:0 0 10px;line-height:1.1}
+.generic h4 em{background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.generic .glass{margin:18px auto 0;max-width:380px;padding:16px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px)}
+.generic .big{font-size:2.6rem;font-weight:800;color:#22d3ee;text-shadow:0 0 18px #22d3ee}
+.generic .row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.generic .row span{padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#06b6d4);font-weight:700}
+.generic .row span+span{background:transparent;border:1px solid #6d5bd0}
+.own{padding:24px;background:var(--surface)}
+.own-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.own-head h4{font-family:var(--font-head);font-weight:var(--head-weight);font-size:1.25rem;margin:0}
+.own table{width:100%;border-collapse:collapse;font-size:.92rem}
+.own td,.own th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.own th{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+.compare[data-mode="generic"] .generic{display:block}
+.compare[data-mode="generic"] .own{display:none}
+.anti{columns:2 220px;margin:14px 0 0;padding-left:1.1rem;font-size:.9rem;color:var(--muted)}
+.anti li{transition:color 200ms, background 200ms;border-radius:4px;padding:0 4px}
+.anti li.hit{color:var(--bad);background:color-mix(in oklab, var(--bad) 12%, transparent);font-weight:600}
+.generic{user-select:none;-webkit-user-select:none;cursor:pointer;position:relative}
+.generic [data-a]{cursor:pointer;border-radius:6px;transition:outline-color 150ms}
+.generic .hit{outline:2px dashed #FF8E85;outline-offset:4px}
+.generic.hit{outline:2px dashed #FF8E85;outline-offset:-6px}
+.generic [role=button]:focus-visible{outline:2px solid #FF8E85;outline-offset:4px}
+.generic-tip{margin:18px 0 0;font:500 .8rem var(--font-body);color:#9A9AC0}
+.anti-why{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--bad);background:color-mix(in oklab, var(--bad) 8%, var(--surface));border-radius:0 max(4px, calc(var(--r) - 8px)) max(4px, calc(var(--r) - 8px)) 0;font-size:.92rem}
+.anti-why b{color:var(--bad)}
+
+/* ---------- Radio concéntrico ---------- */
+.radius-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:620px){.radius-lab{grid-template-columns:1fr}}
+.radius-lab label{display:grid;grid-template-columns:110px 1fr 48px;gap:10px;align-items:center;font-size:.9rem;font-weight:500}
+.radius-lab input[type=range]{accent-color:var(--accent);width:100%}
+.rboxes{display:flex;gap:16px;flex-wrap:wrap}
+.rbox{flex:1 1 140px}
+.rbox .outer{background:color-mix(in oklab, var(--accent) 16%, var(--surface));border:solid color-mix(in oklab, var(--accent) 50%, var(--line));aspect-ratio:4/3}
+.rbox .in{background:var(--surface);width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--line)}
+.rbox p{font-size:.82rem;margin:.4rem 0 0;color:var(--muted)}
+.formula{margin-top:10px;font-size:.85rem}
+
+/* ---------- Microinteracciones ---------- */
+@keyframes pulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent)}
+  35%{transform:scale(.96)}
+  70%{transform:scale(1.02)}
+  100%{transform:scale(1);box-shadow:0 0 0 14px transparent}
+}
+.pulse{animation:pulse 420ms var(--ease-out)}
+
+.expand-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.expand-list li{border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);transition:border-color .2s, box-shadow .2s}
+.expand-list li.open{border-color:color-mix(in oklab, var(--accent) 45%, var(--line));box-shadow:var(--shadow)}
+.expand-head{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;cursor:pointer;font-weight:600}
+.expand-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r-in)}
+.expand-head span{color:var(--muted);font-weight:500;font-size:.88rem}
+.expand-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 280ms var(--ease-out)}
+.open .expand-body{grid-template-rows:1fr}
+.expand-body>div{overflow:hidden}
+.expand-body p{padding:0 14px 14px;margin:0;font-size:.92rem;color:var(--muted)}
+
+.ico-stack{display:inline-grid;width:18px;height:18px}
+.ico-stack>*{grid-area:1/1;width:18px;height:18px;transition:opacity 220ms var(--ease-out), filter 220ms var(--ease-out), transform 220ms var(--ease-out)}
+.ico-b{opacity:0;filter:blur(4px);transform:scale(.6)}
+.done .ico-a{opacity:0;filter:blur(4px);transform:scale(.6)}
+.done .ico-b{opacity:1;filter:blur(0);transform:scale(1)}
+
+.bounce{height:200px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);overscroll-behavior:contain}
+.bounce ul{list-style:none;margin:0;padding:6px;will-change:transform}
+.bounce li{padding:10px 12px;border-bottom:1px solid var(--line);font-size:.92rem}
+
+.reveal-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reveal-pair>div{border:1px dashed var(--line);border-radius:var(--r-in);padding:12px;min-height:118px}
+.reveal-pair h4{margin:0 0 8px;font-size:.8rem;color:var(--muted);font-weight:600}
+.rv{display:block;font-family:var(--font-head);font-weight:var(--head-weight);font-size:1.15rem;line-height:1.25}
+.reveal-fade .rv{opacity:0;transition:opacity 1200ms var(--ease-out)}
+.reveal-mask .rv{clip-path:inset(100% 0 0 0);transform:translateY(18px);transition:clip-path 1200ms var(--ease-out), transform 1200ms var(--ease-out)}
+.reveal-mask .rv:nth-child(3){transition-delay:250ms}.reveal-mask .rv:nth-child(4){transition-delay:500ms}
+.reveal-fade .rv:nth-child(3){transition-delay:250ms}.reveal-fade .rv:nth-child(4){transition-delay:500ms}
+.play .reveal-fade .rv{opacity:1}
+.play .reveal-mask .rv{clip-path:inset(0 0 0 0);transform:none}
+.reset .rv{transition:none!important}
+
+.dim-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dim-list li{padding:12px 14px;border-radius:var(--r-in);background:var(--paper);border:1px solid var(--line);transition:opacity 200ms var(--ease-out), transform 200ms var(--ease-out);cursor:default}
+.dim-list:has(li:hover) li:not(:hover),
+.dim-list:has(li:focus-visible) li:not(:focus-visible){opacity:.38}
+.dim-list li:hover,.dim-list li:focus-visible{transform:translateX(4px)}
+
+.fav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fav .btn[aria-pressed="true"]{background:color-mix(in oklab, var(--accent) 14%, var(--surface));border-color:var(--accent);color:var(--accent)}
+.shake{animation:shake 360ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.live{font-size:.88rem;color:var(--muted);min-height:1.5em;margin-top:10px}
+.check-inline{display:inline-flex;gap:8px;align-items:center;font-size:.9rem}
+.check-inline input{accent-color:var(--accent);width:18px;height:18px}
+
+.stepper{list-style:none;margin:0 0 14px;padding:0;display:flex;align-items:center;gap:8px}
+.stepper .st{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600;min-width:56px}
+.stepper .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-family:var(--font-mono);transition:background 160ms, border-color 160ms, color 160ms}
+.stepper .st.on .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.stepper .st.on{color:var(--ink)}
+.stepper .bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:20px}
+.stepper .bar i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 220ms var(--ease-out)}
+
+.sk-wrap{display:grid}
+.sk-wrap>*{grid-area:1/1;transition:opacity 320ms var(--ease-out)}
+.sk-skel{opacity:0;pointer-events:none}
+.loading .sk-skel{opacity:1}
+.loading .sk-content{opacity:0}
+.person{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center}
+.avatar{width:48px;height:48px;border-radius:50%;background:color-mix(in oklab, var(--accent) 22%, var(--surface));display:grid;place-items:center;font-weight:700;color:var(--accent)}
+.person p{margin:0;font-size:.9rem;color:var(--muted)}
+.person strong{display:block}
+.person-text{margin:12px 0 0;font-size:.92rem}
+.sk{background:color-mix(in oklab, var(--ink) 9%, var(--surface));border-radius:6px;animation:skp 1.2s ease-in-out infinite}
+@keyframes skp{50%{opacity:.55}}
+
+.pw-wrap{display:grid;gap:10px}
+.pw-rules{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.9rem}
+.pw-rules li{display:flex;gap:8px;align-items:center;color:var(--muted);transition:color 200ms}
+.pw-rules li.done{color:var(--ok)}
+.pw-strength{font-size:.88rem;font-weight:600}
+
+.swipe-row[hidden]{display:none}
+.swipe-row{position:relative;overflow:hidden;border-radius:var(--r-in);border:1px solid var(--line);margin-bottom:8px;background:color-mix(in oklab, var(--ink) 6%, var(--paper))}
+.swipe-actions{position:absolute;inset:0 0 0 auto;display:flex}
+.swipe-actions button{width:72px;border:0;font:600 .82rem var(--font-body);cursor:pointer;color:#fff}
+.swipe-actions .a1{background:color-mix(in oklab, var(--accent) 80%, #000)}
+.swipe-actions .a2{background:var(--bad)}
+html[data-theme="dark"] .swipe-actions .a2{background:#B43A31}
+.swipe-fg{position:relative;background:var(--surface);padding:14px;touch-action:pan-y;cursor:grab;display:flex;justify-content:space-between;gap:10px;align-items:center;user-select:none}
+.swipe-fg .more{all:unset;cursor:pointer;color:var(--muted);font-size:.82rem;font-weight:600;padding:4px 6px;border-radius:4px}
+.swipe-fg .more:focus-visible{outline:2px solid var(--accent)}
+
+.hold{position:relative;overflow:hidden;isolation:isolate}
+.hold-fill{position:absolute;inset:0;background:color-mix(in oklab, var(--bad) 24%, transparent);transform:scaleX(0);transform-origin:left;transition:transform 250ms var(--ease-out);z-index:-1}
+.hold.holding .hold-fill{transform:scaleX(1);transition:transform 1200ms linear}
+
+.sel-area{position:relative}
+.sel-area p{color:var(--ink);font-size:.98rem}
+.sel-bar{position:absolute;z-index:5;display:flex;gap:2px;padding:4px;background:var(--ink);border-radius:max(4px, calc(var(--r) - 6px));box-shadow:var(--shadow);transform:translate(-50%, calc(-100% - 10px)) scale(.92);opacity:0;pointer-events:none;transition:opacity 140ms, transform 160ms var(--ease-out)}
+.sel-bar.show{opacity:1;pointer-events:auto;transform:translate(-50%, calc(-100% - 10px)) scale(1)}
+.sel-bar button{border:0;background:transparent;color:var(--paper);font:600 .82rem var(--font-body);padding:6px 10px;border-radius:max(3px, calc(var(--r) - 10px));cursor:pointer;white-space:nowrap}
+.sel-bar button:hover{background:color-mix(in oklab, var(--paper) 16%, transparent)}
+mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inherit;border-radius:3px;padding:0 2px}
+
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tasks label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);cursor:pointer}
+.tasks input{accent-color:var(--accent);width:20px;height:20px}
+.tasks input:checked+span{text-decoration:line-through;color:var(--muted)}
+.particle{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none;z-index:50}
+
+.md{display:grid;grid-template-columns:1fr 1fr;gap:12px;user-select:none;-webkit-user-select:none}
+@media (max-width:520px){.md{grid-template-columns:1fr}}
+.md-list,.md-drop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-height:40px}
+.md-item{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);cursor:pointer;user-select:none;touch-action:none;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;transition:opacity .15s, border-color .15s}
+.md-item[aria-selected="true"]{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 10%, var(--paper))}
+.md-item{min-width:0}
+.md-item[aria-selected="true"]::after{content:"✓";font-size:.75rem;font-weight:600;color:var(--accent)}
+.md-item.dragging{opacity:.35}
+.md-drop{border:2px dashed var(--line);border-radius:var(--r-in);padding:10px;min-height:150px;transition:border-color .15s, background .15s}
+.md-drop.over{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 7%, transparent)}
+.md-drop>p{margin:0 0 8px;font-size:.85rem;color:var(--muted);font-weight:600}
+.md-ghost{position:fixed;z-index:60;pointer-events:none;left:0;top:0}
+.md-ghost .gc{position:absolute;left:0;top:0;width:180px;padding:10px 12px;background:var(--surface);border:1px solid var(--accent);border-radius:var(--r-in, 6px);box-shadow:var(--shadow);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-ghost .badge{position:absolute;left:168px;top:-10px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--accent);color:var(--on-accent);font:700 .8rem var(--font-mono);display:grid;place-items:center}
+
+.notif{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.notif li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);overflow:hidden;font-size:.92rem}
+.notif button{all:unset;cursor:pointer;color:var(--muted);font-weight:600;font-size:.82rem;padding:4px 8px;border-radius:4px}
+.notif button:focus-visible{outline:2px solid var(--accent)}
+.empty{text-align:center;padding:22px 10px;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-family:var(--font-head);font-size:1.05rem}
+
+/* ---------- Leyes ---------- */
+.fitts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fitts>div{border:1px dashed var(--line);border-radius:var(--r-in);padding:12px;min-height:130px;position:relative}
+.fitts h4{margin:0;font-size:.8rem;color:var(--muted)}
+.fitts .tiny{position:absolute;right:8px;bottom:8px;font-size:.7rem;padding:2px 6px;min-height:0;border-radius:4px}
+.fitts .large{width:100%;margin-top:42px}
+.hick-menu{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hick-menu .group{flex:1 1 140px;border:1px solid var(--line);border-radius:var(--r-in);padding:8px}
+.hick-menu .group b{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.hick-menu .opt{display:inline-block;padding:6px 10px;border-radius:4px;background:var(--paper);border:1px solid var(--line);font-size:.85rem;margin:0 4px 4px 0}
+.doh{display:grid;gap:10px}
+.doh label{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:.9rem}
+.doh input[type=range]{accent-color:var(--accent);grid-column:1/-1}
+.doh label.check-inline{display:inline-flex;grid-template-columns:none}
+.doh-wait{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.doh-wait i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.doh-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-height:118px;align-content:start}
+.doh-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);font-size:.9rem;animation:rise 200ms var(--ease-out)}
+.doh-list li small{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.doh-list li.pending{opacity:.7}
+.doh-list li.pending small::before{content:"enviando… "}
+.doh-list li.ok small{color:var(--ok)}
+.doh-list:empty::before{content:"Todavía no envías mensajes.";color:var(--muted);font-size:.88rem;padding:8px 2px}
+
+/* ---------- Efectos ---------- */
+.kin{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2rem,7vw,3.6rem);line-height:1;color:var(--accent);margin:8px 0;font-weight:300}
+.kin span{display:inline-block;font-weight:300}
+.kin.play span{animation:kin 1.5s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms)}
+@keyframes kin{0%,100%{font-weight:300;transform:translateY(0)}50%{font-weight:800;transform:translateY(-6px)}}
+.acc{display:flex;gap:6px;height:220px}
+.acc button{all:unset;flex:1;position:relative;border-radius:var(--r-in);overflow:hidden;cursor:pointer;transition:flex 420ms var(--ease-out);min-width:0;display:flex;align-items:flex-end}
+.acc button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acc button[aria-pressed="true"]{flex:4}
+.acc:hover button[aria-pressed="true"]:not(:hover){flex:1}
+.acc button:hover,.acc button:focus-visible{flex:4}
+.acc span{padding:10px;font-weight:600;font-size:.85rem;color:#fff;white-space:nowrap;background:color-mix(in oklab, #000 45%, transparent);margin:8px;border-radius:4px}
+.acc button:nth-child(1){background:color-mix(in oklab, var(--accent) 70%, #1b1b1b)}
+.acc button:nth-child(2){background:color-mix(in oklab, var(--accent) 45%, #6b5b45)}
+.acc button:nth-child(3){background:color-mix(in oklab, var(--accent) 30%, #31503c)}
+.acc button:nth-child(4){background:color-mix(in oklab, var(--accent) 55%, #5a3a4a)}
+.acc button:nth-child(5){background:color-mix(in oklab, var(--accent) 20%, #3d4a5c)}
+.px{position:relative;height:260px;overflow:hidden;border-radius:var(--r-in);background:color-mix(in oklab, var(--accent) 10%, var(--paper))}
+.px [data-depth]{position:absolute;will-change:transform}
+.px .l1{inset:auto 0 -40px 0;height:140px;background:color-mix(in oklab, var(--accent) 35%, var(--paper));border-radius:50% 50% 0 0/40px 40px 0 0}
+.px .l2{inset:auto -10% -60px 20%;height:120px;background:color-mix(in oklab, var(--accent) 65%, var(--ink));border-radius:50% 50% 0 0/50px 50px 0 0}
+.px .l3{left:20px;top:28px;font-family:var(--font-head);font-weight:var(--head-weight);font-size:1.6rem;color:var(--ink)}
+.px .l0{right:40px;top:30px;width:60px;height:60px;border-radius:50%;background:color-mix(in oklab, var(--accent) 25%, var(--surface))}
+#pm{width:100%;height:220px;display:block;border-radius:var(--r-in);background:var(--paper);cursor:pointer}
+.fx-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+.fx-table th,.fx-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.fx-table th{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fx-wrap{overflow-x:auto}
+.verdict{font-weight:600}
+.verdict.si{color:var(--ok)} .verdict.depende{color:var(--accent)} .verdict.no{color:var(--bad)}
+
+/* ---------- Checklist ---------- */
+.chk-progress{display:flex;align-items:center;gap:14px;margin:10px 0 16px;flex-wrap:wrap}
+.chk-bar{flex:1 1 200px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.chk-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform 260ms var(--ease-out)}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.chk label{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:12px;border-radius:max(4px, calc(var(--r) - 4px));cursor:pointer;transition:background .15s}
+.chk label:hover{background:color-mix(in oklab, var(--accent) 6%, transparent)}
+.chk input{accent-color:var(--accent);width:20px;height:20px;margin-top:2px}
+.chk b{display:block;font-weight:600}
+.chk small{display:block;color:var(--muted);font-size:.86rem;margin-top:2px}
+.guides .demo-text,.guides .stage,.guides main>section>h2,.guides .lead{outline:1px dashed color-mix(in oklab, var(--bad) 60%, transparent);outline-offset:0}
+
+/* ---------- Transiciones nuevas ---------- */
+.odo-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.odo{display:inline-flex;font:600 2.1rem/1 var(--font-mono);font-feature-settings:"tnum" 1,"zero" 1;color:var(--ink)}
+.odo .d{display:inline-block;height:1em;width:1ch;overflow:hidden;transition:width 620ms var(--ease-out)}
+.odo .d.blank{width:0}
+.odo .d>span{display:flex;flex-direction:column;transition:transform 620ms var(--ease-out)}
+.odo .d>span>i{font-style:normal;height:1em;line-height:1;flex:none}
+.odo-opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.odo-opts .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in oklab, var(--accent) 10%, var(--surface))}
+
+.fan{display:flex;padding:6px 0;width:max-content;border-radius:999px}
+.fan .av{width:44px;height:44px;border-radius:50%;border:2px solid var(--surface);display:grid;place-items:center;font:700 .8rem var(--font-body);color:var(--on-accent);margin-left:-16px;transition:margin-left 280ms var(--ease-spring), transform 280ms var(--ease-spring)}
+.fan .av:first-child{margin-left:0}
+.fan .av:nth-child(1){background:var(--accent)}
+.fan .av:nth-child(2){background:color-mix(in oklab, var(--accent) 70%, var(--ink))}
+.fan .av:nth-child(3){background:color-mix(in oklab, var(--accent) 55%, var(--ok))}
+.fan .av:nth-child(4){background:color-mix(in oklab, var(--accent) 50%, var(--bad))}
+.fan .av.more{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.fan:hover .av:not(:first-child),.fan:focus-visible .av:not(:first-child){margin-left:6px}
+.fan .av:hover{transform:translateY(-3px)}
+
+.toasts{position:relative;height:60px;transition:height 300ms var(--ease-out)}
+.toast{position:absolute;left:0;right:0;top:0;transform-origin:top center;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-in);box-shadow:var(--shadow);font-size:.9rem;transition:transform 300ms var(--ease-out), opacity 300ms var(--ease-out)}
+.toast small{color:var(--muted);font-family:var(--font-mono);font-size:.75rem}
+
+.check-draw{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.check-draw svg{width:56px;height:56px;color:var(--ok);opacity:0;transition:opacity 150ms}
+.check-draw.on svg{opacity:1}
+.check-draw circle{stroke-dasharray:151;stroke-dashoffset:151}
+.check-draw path{stroke-dasharray:30;stroke-dashoffset:30}
+.check-draw.on circle{stroke-dashoffset:0;transition:stroke-dashoffset 380ms var(--ease-out)}
+.check-draw.on path{stroke-dashoffset:0;transition:stroke-dashoffset 260ms var(--ease-out) 300ms}
+
+.depth{position:relative;height:210px;overflow:hidden}
+.depth .card{all:unset;box-sizing:border-box;position:absolute;left:50%;top:10px;width:48%;height:180px;margin-left:-24%;border-radius:var(--r-in);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;cursor:pointer;transition:transform 420ms var(--ease-out), filter 420ms var(--ease-out), opacity 420ms var(--ease-out);box-shadow:var(--shadow)}
+.depth .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.depth .card b{font-family:var(--font-head);font-size:1.05rem}
+.depth .card small{opacity:.85;font-size:.8rem}
+.depth .card:nth-child(1){background:color-mix(in oklab, var(--accent) 75%, #2a2018)}
+.depth .card:nth-child(2){background:color-mix(in oklab, var(--accent) 45%, #5b4630)}
+.depth .card:nth-child(3){background:color-mix(in oklab, var(--accent) 35%, #2f4b3a)}
+.depth .card:nth-child(4){background:color-mix(in oklab, var(--accent) 55%, #4a2f3f)}
+.depth .card:nth-child(5){background:color-mix(in oklab, var(--accent) 30%, #34445a)}
+.depth-nav{display:flex;gap:8px;justify-content:center;margin-top:10px}
+
+.md-ghost .gc{animation:lift 180ms var(--ease-out) both}
+@keyframes lift{from{scale:1;box-shadow:none}to{scale:1.04}}
+
+/* ---------- Menús ---------- */
+.phone{position:relative;height:250px;max-width:300px;border-radius:var(--r-in);overflow:hidden;background:color-mix(in oklab, var(--ink) 88%, var(--accent));border:1px solid var(--line)}
+.ph-menu{position:absolute;inset:0;padding:22px 18px;display:grid;align-content:start;gap:4px}
+.ph-menu a{color:var(--paper);text-decoration:none;font-weight:600;padding:6px 0}
+.ph-page{position:absolute;inset:0;background:var(--surface);padding:14px;transition:transform 420ms var(--ease-out), border-radius 420ms var(--ease-out), box-shadow 420ms;transform-origin:left center}
+.phone.open .ph-page{transform:translateX(58%) scale(.84);border-radius:max(4px, calc(var(--r-in) + 4px));box-shadow:-10px 0 30px -12px #000}
+.ph-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
+.ph-bar button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line)}
+.ph-bar button:focus-visible{outline:2px solid var(--accent)}
+.ph-line{height:10px;border-radius:5px;background:color-mix(in oklab, var(--ink) 9%, var(--surface));margin:8px 0}
+
+.kebab-wrap{position:relative;display:flex;justify-content:flex-end;min-height:170px}
+.kebab{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.kebab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kebab .dots{display:grid;gap:3px}
+.kebab .dots i{width:4px;height:4px;border-radius:50%;background:var(--ink);transition:opacity 120ms}
+.kebab[aria-expanded="true"] .dots i{opacity:0}
+.kmenu{position:absolute;right:0;top:48px;min-width:180px;list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:max(4px, calc(var(--r-in) + 2px));box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity 160ms, transform 160ms var(--ease-out)}
+.kmenu.show{opacity:1;pointer-events:auto;transform:none}
+.kmenu button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:max(3px, calc(var(--r-in) - 4px));cursor:pointer;font-size:.92rem}
+.kmenu button:hover,.kmenu button:focus-visible{background:color-mix(in oklab, var(--accent) 10%, transparent)}
+.kmenu .ki{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}
+.kmenu .danger{color:var(--bad)} .kmenu .danger .ki{background:var(--bad)}
+
+.fold{perspective:700px}
+.fold-list{list-style:none;margin:6px 0 0;padding:0}
+.fold-list li{transform-origin:top center;transform:rotateX(-90deg);opacity:0;height:0;transition:transform 260ms var(--ease-out), opacity 200ms, height 200ms;transition-delay:calc((var(--n) - var(--i)) * 40ms)}
+.fold.open .fold-list li{transform:none;opacity:1;height:42px;transition-delay:calc(var(--i) * 60ms)}
+.fold-list a{display:flex;align-items:center;height:38px;padding:0 12px;margin-top:4px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);color:var(--ink);text-decoration:none;font-size:.92rem}
+.fold-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.chev{transition:transform 220ms var(--ease-out);display:inline-block}
+
+.cmdk-back{position:fixed;inset:0;z-index:80;background:color-mix(in oklab, var(--ink) 35%, transparent);display:none;align-items:flex-start;justify-content:center;padding:12svh 16px 0}
+.cmdk-back.show{display:flex}
+.cmdk{width:min(560px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px;animation:drop 220ms var(--ease-out)}
+@keyframes drop{from{opacity:0;transform:translateY(-12px)}}
+.cmdk input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:48px;font-size:1rem;background:transparent}
+.cmdk input:focus-visible{outline:none;border-bottom-color:var(--accent)}
+.cmdk ul{list-style:none;margin:6px 0 0;padding:0;max-height:300px;overflow:auto}
+.cmdk li{padding:10px 12px;border-radius:max(4px, calc(var(--r) - 8px - 1px));cursor:pointer;display:flex;justify-content:space-between;gap:10px;animation:rise 200ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms)}
+.cmdk li small{color:var(--muted)}
+.cmdk li[aria-selected="true"]{background:color-mix(in oklab, var(--accent) 12%, transparent)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.btn-primary kbd{background:transparent;color:inherit;border-color:color-mix(in oklab, var(--on-accent) 45%, transparent)}
+kbd{font-size:.78rem;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--paper)}
+
+/* ---------- Método con IA ---------- */
+.docs{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+.docs li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:.92rem}
+.docs code{font-weight:500;color:var(--accent);overflow-wrap:anywhere}
+.docs span{color:var(--muted)}
+@media (max-width:420px){.docs li{grid-template-columns:1fr;gap:2px}}
+.chk-group+.chk-group{margin-top:36px}
+
+/* ---------- Versiones ---------- */
+.versions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:14px 0 0;padding:3px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:max(4px, calc(var(--r) - 4px));background:var(--surface);font-size:.88rem}
+.versions span{color:var(--muted);font-weight:600;padding:0 8px}
+.versions a{padding:6px 12px;border-radius:max(3px, calc(var(--r) - 8px));color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+.versions a:hover{background:color-mix(in oklab, var(--accent) 8%, transparent)}
+.versions a[aria-current]{background:var(--accent);color:var(--on-accent)}
+.version-note{margin:12px 0 0;padding:10px 14px;max-width:62ch;border-left:3px solid var(--accent);background:color-mix(in oklab, var(--accent) 6%, var(--surface));border-radius:0 max(4px, calc(var(--r) - 8px)) max(4px, calc(var(--r) - 8px)) 0;font-size:.92rem}
+/* fin versiones */
+footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+/* =========================================================
+   VERSIÓN UIVERSE — componentes táctiles en CSS puro,
+   adaptados a los tokens de la bitácora (no copiados tal cual)
+   ========================================================= */
+.versions a[aria-current]{background:var(--accent);color:var(--on-accent)}
+/* Botones que se hunden al presionar */
+.btn{border-width:2px;box-shadow:0 4px 0 color-mix(in oklab, var(--line) 55%, #000);transition:transform 90ms ease-out, box-shadow 90ms ease-out, background .15s, border-color .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 color-mix(in oklab, var(--line) 55%, #000)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 color-mix(in oklab, var(--line) 55%, #000)}
+.btn-primary{box-shadow:0 4px 0 color-mix(in oklab, var(--accent) 55%, #000)}
+.btn-primary:hover{box-shadow:0 5px 0 color-mix(in oklab, var(--accent) 55%, #000)}
+.btn-primary:active{box-shadow:0 0 0 color-mix(in oklab, var(--accent) 55%, #000)}
+.btn-danger{box-shadow:0 4px 0 color-mix(in oklab, var(--bad) 45%, var(--line))}
+.btn[disabled]{transform:translateY(4px);box-shadow:none}
+/* Checkbox con check que aparece con rebote */
+input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;flex:none;border:2px solid color-mix(in oklab, var(--line) 60%, var(--ink));border-radius:6px;background:var(--surface);display:inline-grid;place-content:center;cursor:pointer;transition:background .15s, border-color .15s}
+input[type="checkbox"]::before{content:"";width:11px;height:6px;margin-top:-3px;border-left:3px solid var(--on-accent);border-bottom:3px solid var(--on-accent);transform:rotate(-45deg) scale(0);transition:transform 200ms var(--ease-spring)}
+input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent);animation:uv-pop 260ms var(--ease-spring)}
+input[type="checkbox"]:checked::before{transform:rotate(-45deg) scale(1)}
+@keyframes uv-pop{50%{transform:scale(1.18)}}
+/* En las opciones de una línea, el checkbox es un switch */
+.check-inline input[type="checkbox"]{width:44px;height:24px;border-radius:999px;border:2px solid color-mix(in oklab, var(--line) 60%, var(--ink));background:var(--line);place-content:center start;padding:0 2px;animation:none}
+.check-inline input[type="checkbox"]::before{width:16px;height:16px;margin:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25);transform:none;transition:transform 240ms var(--ease-spring)}
+.check-inline input[type="checkbox"]:checked{background:var(--accent);border-color:color-mix(in oklab, var(--accent) 70%, #000)}
+.check-inline input[type="checkbox"]:checked::before{transform:translateX(20px)}
+/* Campos con borde grueso y sombra al enfocar */
+select,input[type="text"],input[type="password"]{border-width:2px;transition:border-color .15s, box-shadow .15s}
+input[type="text"]:focus,input[type="password"]:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 4px 0 color-mix(in oklab, var(--accent) 45%, transparent)}
+/* Selector segmentado con pulgar deslizante */
+.seg{position:relative;border-width:2px}
+.seg button{position:relative;z-index:1;background:transparent!important;transition:color 200ms}
+.seg button[aria-pressed="true"]{color:var(--on-accent)}
+.seg-thumb{position:absolute;left:0;top:0;border-radius:max(3px, calc(var(--r) - 8px));background:var(--accent);box-shadow:0 3px 0 color-mix(in oklab, var(--accent) 55%, #000);transition:transform 320ms var(--ease-spring), width 320ms var(--ease-spring)}
+/* Escenarios que se elevan al pasar el cursor */
+.stage{transition:transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);border-width:2px}
+.stage:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px color-mix(in oklab, var(--accent) 60%, transparent)}
+details.code summary{display:inline-block;padding:4px 10px;border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line);transition:transform 90ms, box-shadow 90ms}
+details.code summary:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+@media (prefers-reduced-motion: reduce){ .stage:hover{transform:none} }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">Bitácora de interfaz <small>Benjamín Nicovani</small></div>
+    <label class="visually-hidden" for="arq">Arquetipo visual</label>
+    <select id="arq" aria-label="Arquetipo visual">
+      <option value="taller">Taller (base)</option>
+      <option value="artesanal">E-commerce artesanal</option>
+      <option value="institucional">Institucional / salud</option>
+      <option value="dashboard">Dashboard interno</option>
+      <option value="editorial">Editorial</option>
+    </select>
+    <button class="btn" id="theme" type="button" aria-pressed="false">
+      <span class="ico-stack" aria-hidden="true">
+        <svg class="ico-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </span>
+      <span id="theme-label">Modo oscuro</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Índice">
+    <p>Índice</p>
+    <ol>
+      <li><a href="#identidad">Identidad propia</a></li>
+      <li><a href="#radio">Radio concéntrico</a></li>
+      <li><a href="#micro">Microinteracciones</a></li>
+      <li><a href="#menus">Menús</a></li>
+      <li><a href="#leyes">Leyes de UX</a></li>
+      <li><a href="#efectos">Catálogo de efectos</a></li>
+      <li><a href="#metodo">Método con IA</a></li>
+      <li><a href="#checklist">Checklists</a></li>
+    </ol>
+  </nav>
+
+  <main id="top">
+    <section aria-labelledby="intro-t" style="padding-top:0">
+      <h1 id="intro-t">Laboratorio personal de UI/UX</h1>
+      <p class="lead">Referencia viva de las reglas de diseño que aplico en mis proyectos web. Cada sección tiene una demo que se puede tocar, cuándo usarla y el código clave. Cambia el <strong>arquetipo</strong> arriba para ver cómo los mismos componentes adoptan otra identidad, o busca cualquier demo con <kbd>Ctrl</kbd> <kbd>K</kbd>.</p>
+      <nav class="versions" aria-label="Versiones de la bitácora"><span>Versión</span><a href="../index.html">Base</a><a href="../variantes/uiverse.html" aria-current="page">Uiverse</a><a href="../variantes/watermelon.html">Watermelon + 60fps</a></nav>
+      <p class="version-note"><strong>Versión Uiverse.</strong> Los mismos contenidos con componentes táctiles en CSS puro, al estilo de la librería Uiverse: botones que se hunden al presionar, checkboxes con rebote, switches, campos con sombra al enfocar y selectores con indicador deslizante. Todo adaptado a la paleta de la bitácora, no copiado tal cual.</p>
+      <blockquote><p>“Lo que más se usa, menos se anima.”</p><cite>Regla de dosificación de animaciones</cite></blockquote>
+      <details class="mobile-toc"><summary class="chip">Ir a una sección</summary>
+        <p style="margin-top:8px"><a href="#identidad">Identidad</a> · <a href="#radio">Radio</a> · <a href="#micro">Microinteracciones</a> · <a href="#menus">Menús</a> · <a href="#leyes">Leyes UX</a> · <a href="#efectos">Efectos</a> · <a href="#metodo">Método</a> · <a href="#checklist">Checklists</a></p>
+      </details>
+    </section>
+
+    <!-- ===================== IDENTIDAD ===================== -->
+    <section id="identidad" aria-labelledby="id-t">
+      <h2 id="id-t">Identidad propia vs. web genérica hecha con IA</h2>
+      <p class="lead">Misma información, dos tratamientos. La versión genérica junta a propósito los patrones típicos de una web hecha por IA sin dirección; la propia usa la paleta, tipografía y tono del proyecto, con datos verificables. En la genérica, toca cada elemento para ver qué error es y por qué evitarlo.</p>
+      <div class="seg" role="group" aria-label="Versión">
+        <button type="button" data-mode="own" aria-pressed="true">Identidad propia</button>
+        <button type="button" data-mode="generic" aria-pressed="false">Genérica (antipatrón)</button>
+      </div>
+      <div class="compare" id="compare" data-mode="own">
+        <div class="generic" data-a="neon">
+          <span class="pill" data-a="pill" tabindex="0" role="button">✨ Nuevo · Potenciado por IA</span>
+          <h4><span data-a="font" tabindex="0" role="button">Gestiona tu inventario</span> <em data-a="italic" tabindex="0" role="button">sin esfuerzo</em></h4>
+          <p style="opacity:.7"><span data-a="mkt" tabindex="0" role="button">La plataforma todo-en-uno para equipos modernos.</span></p>
+          <div class="glass" data-a="glass"><div class="big" data-a="big" tabindex="0" role="button">10x</div><div style="opacity:.7" data-a="fake" tabindex="0" role="button">más rápido que la competencia</div></div>
+          <div class="row" data-a="hero2"><span data-a="grad" tabindex="0" role="button">Comenzar gratis →</span><span data-a="arrows" tabindex="0" role="button">Ver demo →</span></div>
+          <p class="generic-tip">Toca cualquier elemento para ver qué antipatrón es.</p>
+        </div>
+        <div class="own">
+          <div class="own-head"><h4>Registro de equipos · Bodega</h4><span class="note">Ejemplo de interfaz</span></div>
+          <table>
+            <thead><tr><th>Equipo</th><th>Ubicación</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Impresora láser</td><td>Oficina 2</td><td><span class="status ok">Operativa</span></td></tr>
+              <tr><td>Switch de 24 puertos</td><td>Rack principal</td><td><span class="status ok">Operativo</span></td></tr>
+              <tr><td>Notebook de préstamo</td><td>Bodega</td><td><span class="status bad">En reparación</span></td></tr>
+            </tbody>
+          </table>
+          <p class="note" style="margin:10px 0 0">El estado se lee por la palabra, no solo por el color (checklist #13).</p>
+        </div>
+      </div>
+      <p class="anti-why" id="antiWhy" aria-live="polite" hidden></p>
+      <ul class="anti">
+        <li data-a="grad">Degradados decorativos</li><li data-a="neon">Fondo oscuro con neón</li><li>Crema + serif + terracota</li><li data-a="italic">Palabra en cursiva en el título</li>
+        <li data-a="hero2">Cabecera XL con 2 botones</li><li data-a="pill">Pastilla sobre el título</li><li data-a="glass">Efecto cristal</li><li data-a="big">Cifras gigantes inventadas</li>
+        <li>Tres tarjetas iguales</li><li>Tarjetas anidadas</li><li data-a="arrows">Flechas repetidas</li><li data-a="mkt">Marketing genérico</li>
+        <li data-a="font">Inter y Geist</li><li>Iconos genéricos</li><li>Numeración decorativa</li><li data-a="fake">Actividad ficticia</li>
+      </ul>
+    </section>
+
+    <!-- ===================== RADIO ===================== -->
+    <section id="radio" aria-labelledby="r-t">
+      <h2 id="r-t">Radio concéntrico</h2>
+      <p class="lead">Cuando un elemento redondeado va dentro de otro, el radio interior debe ser menor: <code>interior = max(4px, R − padding − borde)</code>. Así las curvas quedan paralelas.</p>
+      <div class="stage">
+        <div class="radius-lab">
+          <div>
+            <label>Radio exterior <input type="range" id="rR" min="0" max="40" value="24"><output class="mono" id="oR">24</output></label>
+            <label>Padding <input type="range" id="rP" min="0" max="32" value="8"><output class="mono" id="oP">8</output></label>
+            <label>Borde <input type="range" id="rB" min="0" max="6" value="2"><output class="mono" id="oB">2</output></label>
+            <p class="formula mono" id="rF"></p>
+          </div>
+          <div class="rboxes">
+            <div class="rbox"><div class="outer" id="boxOk"><div class="in" id="inOk"></div></div><p>Correcto: radio calculado</p></div>
+            <div class="rbox"><div class="outer" id="boxBad"><div class="in" id="inBad"></div></div><p>Incorrecto: mismo radio</p></div>
+          </div>
+        </div>
+      </div>
+      <details class="code"><summary>Código clave</summary><pre><code>.card  { --r: 16px; --pad: 8px; --b: 1px;
+         border-radius: var(--r); padding: var(--pad); border: var(--b) solid; }
+.card .inner { border-radius: max(4px, calc(var(--r) - var(--pad) - var(--b))); }</code></pre></details>
+    </section>
+
+    <!-- ===================== MICRO ===================== -->
+    <section id="micro" aria-labelledby="m-t">
+      <h2 id="m-t">Microinteracciones</h2>
+      <p class="lead">Respuestas pequeñas que confirman que algo pasó. Todas respetan <code>prefers-reduced-motion</code>.</p>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Pulso al confirmar</h3>
+          <p>Un pulso corto y un cambio de texto confirman la acción sin abrir un modal.</p>
+          <p class="use"><strong>Úsalo en:</strong> guardar, enviar, añadir al carro.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>@keyframes pulse {
+  0%  { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent) }
+  35% { transform: scale(.96) }  70% { transform: scale(1.02) }
+  100%{ box-shadow: 0 0 0 14px transparent }
+}
+.pulse { animation: pulse 420ms var(--ease-out) }
+/* JS: quitar clase, forzar reflow (el.offsetWidth), volver a agregarla */</code></pre></details>
+        </div>
+        <div class="stage"><button class="btn btn-primary" id="pulseBtn" type="button"><span class="btn-label">Guardar cambios</span></button><p class="live" id="pulseLive" aria-live="polite"></p></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Expandir el mismo elemento</h3>
+          <p>En vez de saltar a otra vista, el elemento crece en su lugar (layout compartido). El usuario no pierde el contexto.</p>
+          <p class="use"><strong>Úsalo en:</strong> detalles de un ítem, preguntas frecuentes, filas de inventario.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>.body { display:grid; grid-template-rows:0fr; transition:grid-template-rows 280ms }
+.open .body { grid-template-rows:1fr }
+.body > div { overflow:hidden }</code></pre></details>
+        </div>
+        <div class="stage">
+          <ul class="expand-list">
+            <li><button class="expand-head" aria-expanded="false">Impresora láser <span>Oficina 2</span></button><div class="expand-body"><div><p>Último mantenimiento registrado, responsable y notas. Todo aparece aquí sin cambiar de pantalla.</p></div></div></li>
+            <li><button class="expand-head" aria-expanded="false">Switch de 24 puertos <span>Rack</span></button><div class="expand-body"><div><p>Puertos en uso, VLAN asignada y enlace a su ficha técnica.</p></div></div></li>
+            <li><button class="expand-head" aria-expanded="false">Notebook de préstamo <span>Bodega</span></button><div class="expand-body"><div><p>Historial de préstamos y estado actual del equipo.</p></div></div></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Fundido cruzado de íconos con desenfoque</h3>
+          <p>Un ícono se desenfoca y encoge mientras el otro aparece. Se siente como una transformación, no como un reemplazo brusco.</p>
+          <p class="use"><strong>Úsalo en:</strong> copiar → copiado, tema claro ↔ oscuro, play ↔ pausa.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>.stack { display:inline-grid } .stack > * { grid-area:1/1; transition:all 220ms }
+.b, .done .a { opacity:0; filter:blur(4px); transform:scale(.6) }
+.done .b    { opacity:1; filter:blur(0);   transform:scale(1) }</code></pre></details>
+        </div>
+        <div class="stage">
+          <button class="btn" id="copyBtn" type="button">
+            <span class="ico-stack" aria-hidden="true">
+              <svg class="ico-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+              <svg class="ico-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="mono">pip install django</span>
+          </button>
+          <p class="live" id="copyLive" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Rebote al pasar el borde del scroll</h3>
+          <p>Al llegar al inicio o al final, la lista se estira un poco y vuelve con resorte. Comunica “no hay más” sin texto.</p>
+          <p class="use"><strong>Úsalo en:</strong> listas internas, paneles laterales, chats.</p>
+        </div>
+        <div class="stage"><div class="bounce" id="bounce" tabindex="0" aria-label="Lista desplazable"><ul>
+          <li>Ticket: impresora sin conexión</li><li>Ticket: cambio de contraseña</li><li>Ticket: cable de red dañado</li><li>Ticket: instalación de software</li><li>Ticket: correo no sincroniza</li><li>Ticket: monitor sin señal</li><li>Ticket: acceso a carpeta compartida</li><li>Ticket: teléfono IP sin tono</li>
+        </ul></div><p class="note" style="margin:8px 0 0">Desplázate hasta el final y sigue empujando.</p></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Revelar con máscara, no solo fundido</h3>
+          <p>La máscara (<code>clip-path</code>) hace que el texto “emerja” desde una línea. El fundido solo cambia opacidad y se siente plano.</p>
+          <p class="use"><strong>Úsalo en:</strong> títulos de sección al entrar en pantalla, una vez por página.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>.rv { clip-path: inset(100% 0 0 0); transform: translateY(14px);
+      transition: clip-path 1200ms var(--ease-out), transform 1200ms var(--ease-out) }
+.play .rv { clip-path: inset(0); transform: none }</code></pre></details>
+        </div>
+        <div class="stage" id="revealStage">
+          <div class="reveal-pair">
+            <div class="reveal-fade"><h4>Solo fundido</h4><span class="rv">Soporte en terreno</span><span class="rv">y telefónico</span></div>
+            <div class="reveal-mask"><h4>Con máscara</h4><span class="rv">Soporte en terreno</span><span class="rv">y telefónico</span></div>
+          </div>
+          <button class="btn" id="revealBtn" type="button" style="margin-top:12px">Repetir</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Destacar el foco atenuando lo demás</h3>
+          <p>Al pasar el cursor (o navegar con teclado), el resto baja de opacidad. Se logra solo con CSS usando <code>:has()</code>.</p>
+          <p class="use"><strong>Úsalo en:</strong> menús, listados, navegación de portafolio.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>.list:has(li:hover) li:not(:hover) { opacity:.38 }</code></pre></details>
+        </div>
+        <div class="stage"><ul class="dim-list"><li tabindex="0">Proyecto LBWUS · Django</li><li tabindex="0">Inventario de equipos · Excel</li><li tabindex="0">Tienda de biombos · Tiendanube</li><li tabindex="0">Esta bitácora · HTML/CSS/JS</li></ul></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>UI optimista (umbral de Doherty)</h3>
+          <p>La interfaz cambia al instante y el servidor confirma después. Si falla, se revierte y se avisa con palabras.</p>
+          <p class="use"><strong>Úsalo en:</strong> favoritos, marcar como leído, toggles de configuración.</p>
+        </div>
+        <div class="stage">
+          <div class="fav">
+            <button class="btn" id="favBtn" type="button" aria-pressed="false">☆ Marcar como favorito</button>
+            <label class="check-inline"><input type="checkbox" id="favFail"> Simular error de red</label>
+          </div>
+          <p class="live" id="favLive" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Progreso que se rellena hacia el paso siguiente</h3>
+          <p>La barra viaja (~220 ms) y recién al llegar se activa el siguiente paso. El ojo sigue el movimiento.</p>
+          <p class="use"><strong>Úsalo en:</strong> formularios por etapas, checkout, onboarding.</p>
+        </div>
+        <div class="stage">
+          <ol class="stepper" id="stepper">
+            <li class="st on"><span class="dot">1</span>Datos</li><li class="bar" aria-hidden="true"><i></i></li>
+            <li class="st"><span class="dot">2</span>Equipo</li><li class="bar" aria-hidden="true"><i></i></li>
+            <li class="st"><span class="dot">3</span>Revisión</li><li class="bar" aria-hidden="true"><i></i></li>
+            <li class="st"><span class="dot">4</span>Listo</li>
+          </ol>
+          <button class="btn btn-primary" id="stepNext" type="button">Siguiente paso</button>
+          <button class="btn" id="stepReset" type="button">Reiniciar</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Skeleton que se funde sin mover el layout</h3>
+          <p>El esqueleto ocupa exactamente el mismo espacio que el contenido. Ambos están en la misma celda del grid y solo cruzan opacidad.</p>
+          <p class="use"><strong>Úsalo en:</strong> perfiles, tarjetas de producto, tablas que cargan desde una API.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>.wrap { display:grid } .wrap > * { grid-area:1/1; transition:opacity 320ms }
+.loading .content { opacity:0 }  .skeleton { opacity:0 }  .loading .skeleton { opacity:1 }</code></pre></details>
+        </div>
+        <div class="stage">
+          <div class="sk-wrap" id="sk">
+            <div class="sk-content">
+              <div class="person"><div class="avatar">BN</div><div><strong>Benjamín Nicovani</strong><p>Analista programador · Soporte TI</p></div></div>
+              <p class="person-text">Python, Java, Django y C#. Interesado en gestión y análisis de sistemas.</p>
+            </div>
+            <div class="sk-skel" aria-hidden="true">
+              <div class="person"><div class="sk" style="width:48px;height:48px;border-radius:50%"></div><div><div class="sk" style="width:60%;height:14px;margin-bottom:8px"></div><div class="sk" style="width:45%;height:12px"></div></div></div>
+              <div class="sk" style="width:100%;height:12px;margin-top:16px"></div><div class="sk" style="width:80%;height:12px;margin-top:8px"></div>
+            </div>
+          </div>
+          <button class="btn" id="skBtn" type="button" style="margin-top:14px">Recargar</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Validación en vivo mientras se escribe</h3>
+          <p>Cada requisito se marca en el momento en que se cumple. Nada de errores rojos recién al enviar.</p>
+          <p class="use"><strong>Úsalo en:</strong> contraseñas, RUT, correos, campos con formato.</p>
+        </div>
+        <div class="stage">
+          <div class="pw-wrap">
+            <label for="pw" style="font-weight:600;font-size:.9rem">Nueva contraseña</label>
+            <input type="password" id="pw" autocomplete="new-password" aria-describedby="pwRules pwStr">
+            <ul class="pw-rules" id="pwRules">
+              <li data-rule="len"><span class="ico-stack" aria-hidden="true"><svg class="ico-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg><svg class="ico-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Al menos 8 caracteres</li>
+              <li data-rule="up"><span class="ico-stack" aria-hidden="true"><svg class="ico-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg><svg class="ico-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Una mayúscula</li>
+              <li data-rule="num"><span class="ico-stack" aria-hidden="true"><svg class="ico-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg><svg class="ico-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Un número</li>
+              <li data-rule="sym"><span class="ico-stack" aria-hidden="true"><svg class="ico-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg><svg class="ico-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Un símbolo</li>
+            </ul>
+            <p class="pw-strength" id="pwStr" aria-live="polite">Seguridad: sin evaluar</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Acciones al deslizar</h3>
+          <p>Arrastra una fila a la izquierda: las acciones se revelan con el gesto y encajan si pasas la mitad. En escritorio hay un botón “Más” equivalente.</p>
+          <p class="use"><strong>Úsalo en:</strong> bandejas de entrada, listas móviles.</p>
+        </div>
+        <div class="stage" id="swipeStage">
+          <div class="swipe-row"><div class="swipe-actions"><button class="a1" type="button">Archivar</button><button class="a2" type="button">Eliminar</button></div><div class="swipe-fg"><span>Solicitud de mouse nuevo</span><button class="more" type="button" aria-expanded="false">Más</button></div></div>
+          <div class="swipe-row"><div class="swipe-actions"><button class="a1" type="button">Archivar</button><button class="a2" type="button">Eliminar</button></div><div class="swipe-fg"><span>Revisión de punto de red</span><button class="more" type="button" aria-expanded="false">Más</button></div></div>
+          <p class="empty" id="swipeEmpty" hidden><strong>Bandeja vacía</strong>Archivaste o eliminaste todo.</p>
+          <button class="btn" id="swipeReset" type="button" style="margin-top:4px">Restaurar</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Mantener presionado para confirmar</h3>
+          <p>Para acciones destructivas: mantener ~1,2 s rellena el botón; soltar antes cancela. Reemplaza al “¿Está seguro?”.</p>
+          <p class="use"><strong>Úsalo en:</strong> eliminar registros, vaciar papelera, revocar accesos.</p>
+        </div>
+        <div class="stage"><button class="btn btn-danger hold" id="holdBtn" type="button"><span class="hold-fill"></span><span class="btn-label">Mantén para eliminar</span></button><p class="live" id="holdLive" aria-live="polite"></p></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Barra flotante anclada a la selección</h3>
+          <p>Selecciona parte del texto: aparece una barra justo encima con acciones contextuales.</p>
+          <p class="use"><strong>Úsalo en:</strong> editores, documentación, comentarios.</p>
+        </div>
+        <div class="stage sel-area" id="selArea">
+          <p>La ley de Hick dice que el tiempo para decidir crece con la cantidad de opciones. Por eso conviene agrupar y esconder lo secundario hasta que se necesite.</p>
+          <div class="sel-bar" id="selBar" role="toolbar" aria-label="Acciones de selección"><button type="button" data-act="copy">Copiar</button><button type="button" data-act="mark">Resaltar</button></div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Partículas al completar una tarea</h3>
+          <p>Un estallido de ~360 ms, pequeño y decorativo. Recompensa sin interrumpir.</p>
+          <p class="use"><strong>Úsalo en:</strong> listas de tareas, metas cumplidas. No en acciones frecuentes.</p>
+        </div>
+        <div class="stage"><ul class="tasks">
+          <li><label><input type="checkbox"><span>Respaldar configuración del switch</span></label></li>
+          <li><label><input type="checkbox"><span>Actualizar inventario</span></label></li>
+          <li><label><input type="checkbox"><span>Cerrar ticket pendiente</span></label></li>
+        </ul></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Elevar al arrastrar y pila con contador</h3>
+          <p>Selecciona varios archivos (clic) y arrastra uno: se elevan (escala y sombra) y se agrupan en una pila con el número de elementos. Para sacarlos de la carpeta, arrástralos fuera de ella.</p>
+          <p class="use"><strong>Úsalo en:</strong> gestores de archivos, tableros kanban, galerías.</p>
+        </div>
+        <div class="stage">
+          <div class="md">
+            <ul class="md-list" id="mdSrc" aria-label="Archivos (clic para seleccionar)">
+              <li class="md-item" tabindex="0" aria-selected="false">informe-mensual.pdf</li>
+              <li class="md-item" tabindex="0" aria-selected="false">inventario.xlsx</li>
+              <li class="md-item" tabindex="0" aria-selected="false">diagrama-red.png</li>
+              <li class="md-item" tabindex="0" aria-selected="false">acta-reunion.docx</li>
+            </ul>
+            <div class="md-drop" id="mdDrop"><p>Carpeta “Archivo 2026”</p><ul></ul></div>
+          </div>
+          <button class="btn" id="mdMove" type="button" style="margin-top:12px">Mover seleccionados</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Estado vacío que entra con transición</h3>
+          <p>El último elemento colapsa (~200 ms) y luego aparece el estado vacío (~220 ms). Nunca un salto en blanco.</p>
+          <p class="use"><strong>Úsalo en:</strong> notificaciones, carritos, bandejas. Al eliminar, la lista se cierra suave, sin saltos.</p>
+        </div>
+        <div class="stage">
+          <ul class="notif" id="notif"></ul>
+          <div class="empty" id="empty" hidden><strong>Todo al día</strong>No tienes notificaciones pendientes.</div>
+          <button class="btn" id="notifReset" type="button" style="margin-top:12px">Restaurar</button>
+        </div>
+      </article>
+
+      <h3 id="trans" style="margin-top:40px">Transiciones de contenido</h3>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Contador tipo odómetro</h3>
+          <p>Cada dígito gira hasta su nuevo valor, así el ojo ve que la cifra cambió y en qué dirección.</p>
+          <p class="use"><strong>Úsalo en:</strong> totales de un configurador o carrito. Solo con cifras reales, nunca como adorno.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>/* cada dígito es una columna 0–9; se desplaza n veces su alto */
+.d { height:1em; overflow:hidden }
+.d > span { display:flex; flex-direction:column; transition:transform 620ms }
+col.style.transform = `translateY(-${n}em)`</code></pre></details>
+        </div>
+        <div class="stage">
+          <div class="odo-wrap"><span class="note">Total de ejemplo</span><span class="odo" id="odo" aria-live="polite"></span></div>
+          <div class="odo-opts" role="group" aria-label="Cantidad de paneles">
+            <button class="btn" type="button" data-p="3" aria-pressed="true">3 paneles</button>
+            <button class="btn" type="button" data-p="4" aria-pressed="false">4 paneles</button>
+            <button class="btn" type="button" data-p="5" aria-pressed="false">5 paneles</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Avatares que se despliegan</h3>
+          <p>Superpuestos ocupan poco espacio; al pasar el cursor se separan para ver a cada persona.</p>
+          <p class="use"><strong>Úsalo en:</strong> integrantes de un proyecto, colaboradores de un documento.</p>
+        </div>
+        <div class="stage">
+          <div class="fan" tabindex="0" aria-label="Equipo de ejemplo: 4 personas y 2 más">
+            <span class="av">BN</span><span class="av">EQ</span><span class="av">QA</span><span class="av">PM</span><span class="av more">+2</span>
+          </div>
+          <p class="note" style="margin:8px 0 0">Iniciales de ejemplo. Pasa el cursor o enfoca con Tab.</p>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Avisos apilados que se expanden</h3>
+          <p>El más reciente queda arriba y los anteriores se apilan detrás; al pasar el cursor (o enfocar con Tab) se separan para leerlos. Máximo tres visibles.</p>
+          <p class="use"><strong>Úsalo en:</strong> notificaciones del sistema, confirmaciones en serie.</p>
+        </div>
+        <div class="stage">
+          <div class="toasts" id="toasts" tabindex="0" aria-label="Avisos recientes" aria-live="polite"></div>
+          <button class="btn" id="toastAdd" type="button" style="margin-top:12px">Agregar aviso</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Check que se dibuja</h3>
+          <p>Primero el círculo y luego el trazo del check. Más claro que un ícono que aparece de golpe.</p>
+          <p class="use"><strong>Úsalo en:</strong> pedido confirmado, formulario enviado, pago aprobado.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>path { stroke-dasharray:30; stroke-dashoffset:30 }
+.on path { stroke-dashoffset:0; transition:stroke-dashoffset 260ms 300ms }</code></pre></details>
+        </div>
+        <div class="stage">
+          <div class="check-draw" id="checkDraw">
+            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="24"/><path d="M17 29l7 7 15-16"/></svg>
+            <button class="btn btn-primary" id="checkBtn" type="button">Confirmar pedido</button>
+          </div>
+          <p class="live" id="checkLive" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Carrusel con profundidad</h3>
+          <p>La tarjeta central queda grande y nítida; las laterales se achican y desenfocan. Se navega con botones, clic o flechas del teclado.</p>
+          <p class="use"><strong>Úsalo en:</strong> modelos de un producto, destacados de un catálogo.</p>
+        </div>
+        <div class="stage">
+          <div class="depth" id="depth" aria-roledescription="carrusel" aria-label="Modelos de ejemplo">
+            <button class="card" type="button"><b>Modelo 2 paneles</b><small>Ejemplo</small></button>
+            <button class="card" type="button"><b>Modelo 3 paneles</b><small>Ejemplo</small></button>
+            <button class="card" type="button"><b>Modelo 4 paneles</b><small>Ejemplo</small></button>
+            <button class="card" type="button"><b>Modelo 5 paneles</b><small>Ejemplo</small></button>
+            <button class="card" type="button"><b>A medida</b><small>Ejemplo</small></button>
+          </div>
+          <div class="depth-nav"><button class="btn" id="depthPrev" type="button" aria-label="Anterior">←</button><button class="btn" id="depthNext" type="button" aria-label="Siguiente">→</button></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================== MENÚS ===================== -->
+    <section id="menus" aria-labelledby="mn-t">
+      <h2 id="mn-t">Menús</h2>
+      <p class="lead">Cómo se abre un menú cambia cuánto contexto conserva el usuario. Elijo según el tipo de proyecto; el “gooey menu” lo descarto por ser más vistoso que útil.</p>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Push back</h3>
+          <p>La página se encoge y se desliza, y deja ver el menú detrás. El usuario sigue viendo dónde estaba.</p>
+          <p class="use"><strong>Úsalo en:</strong> navegación principal en móvil, sitios con pocas secciones.</p>
+          <details class="code"><summary>Código clave</summary><pre><code>.page { transition:transform 420ms, border-radius 420ms; transform-origin:left }
+.open .page { transform:translateX(58%) scale(.84); border-radius:12px }</code></pre></details>
+        </div>
+        <div class="stage">
+          <div class="phone" id="phone">
+            <nav class="ph-menu" aria-label="Menú de ejemplo"><a href="#identidad" tabindex="-1">Inicio</a><a href="#micro" tabindex="-1">Catálogo</a><a href="#menus" tabindex="-1">Arma el tuyo</a><a href="#metodo" tabindex="-1">Contacto</a></nav>
+            <div class="ph-page">
+              <div class="ph-bar"><button type="button" id="phBtn" aria-expanded="false" aria-label="Abrir menú">☰</button>Mi tienda</div>
+              <div class="ph-line" style="width:80%"></div><div class="ph-line" style="width:60%"></div><div class="ph-line" style="width:90%;height:70px;border-radius:8px"></div><div class="ph-line" style="width:50%"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Kebab popover</h3>
+          <p>Los tres puntos “viajan” y se convierten en los íconos de cada opción. El menú nace del botón que lo abrió.</p>
+          <p class="use"><strong>Úsalo en:</strong> acciones de una fila o tarjeta (editar, compartir, eliminar).</p>
+        </div>
+        <div class="stage">
+          <div class="kebab-wrap" id="kebabWrap">
+            <button class="kebab" id="kebab" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones"><span class="dots"><i></i><i></i><i></i></span></button>
+            <ul class="kmenu" id="kmenu" role="menu">
+              <li role="none"><button role="menuitem" type="button"><span class="ki"></span>Editar</button></li>
+              <li role="none"><button role="menuitem" type="button"><span class="ki"></span>Compartir</button></li>
+              <li role="none"><button role="menuitem" type="button" class="danger"><span class="ki"></span>Eliminar</button></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Fold down</h3>
+          <p>Las filas se despliegan una a una, como papel que se desdobla. Al cerrar, se pliegan en orden inverso.</p>
+          <p class="use"><strong>Úsalo en:</strong> categorías, filtros de catálogo, submenús.</p>
+        </div>
+        <div class="stage">
+          <div class="fold" id="fold">
+            <button class="btn fold-btn" id="foldBtn" type="button" aria-expanded="false" aria-controls="foldList">Categorías <span class="chev" aria-hidden="true">▾</span></button>
+            <ul class="fold-list" id="foldList">
+              <li style="--i:0;--n:3"><a href="#identidad" tabindex="-1">Identidad</a></li>
+              <li style="--i:1;--n:3"><a href="#micro" tabindex="-1">Microinteracciones</a></li>
+              <li style="--i:2;--n:3"><a href="#leyes" tabindex="-1">Leyes de UX</a></li>
+              <li style="--i:3;--n:3"><a href="#checklist" tabindex="-1">Checklists</a></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Command palette</h3>
+          <p>Una búsqueda que baja desde arriba con resultados escalonados. Funciona de verdad: busca y salta a cualquier sección de esta página.</p>
+          <p class="use"><strong>Úsalo en:</strong> apps y paneles internos con muchas secciones. En una tienda, rara vez.</p>
+        </div>
+        <div class="stage">
+          <button class="btn btn-primary" id="cmdkBtn" type="button">Buscar en la bitácora <kbd>Ctrl</kbd><kbd>K</kbd></button>
+        </div>
+      </article>
+    </section>
+
+    
+    <!-- ===================== LEYES ===================== -->
+    <section id="leyes" aria-labelledby="l-t">
+      <h2 id="l-t">Leyes de UX</h2>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Ley de Fitts</h3>
+          <p>El tiempo para alcanzar un objetivo depende de su tamaño y distancia. La acción principal debe ser grande y estar cerca de donde ya está la mano o el cursor.</p>
+        </div>
+        <div class="stage"><div class="fitts">
+          <div><h4>Pequeño y lejos</h4><button class="btn tiny" type="button">Pagar</button></div>
+          <div><h4>Grande y cerca</h4><button class="btn btn-primary large" type="button">Pagar</button></div>
+        </div></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Ley de Hick</h3>
+          <p>Más opciones, decisiones más lentas. Agrupa y muestra primero lo esencial.</p>
+        </div>
+        <div class="stage">
+          <div class="seg" role="group" aria-label="Menú"><button type="button" data-hick="flat" aria-pressed="true">12 opciones sueltas</button><button type="button" data-hick="group" aria-pressed="false">3 grupos</button></div>
+          <div class="hick-menu" id="hick"></div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Umbral de Doherty</h3>
+          <p>Bajo 400 ms la respuesta se siente inmediata. Envía un mensaje con distintas latencias y compara cuándo aparece en pantalla.</p>
+          <p class="use"><strong>Sin UI optimista:</strong> el mensaje aparece recién cuando responde el servidor. <strong>Con UI optimista:</strong> aparece al instante como “enviando…” y luego se confirma.</p>
+        </div>
+        <div class="stage doh">
+          <label for="dohR">Latencia del servidor <output class="mono" id="dohO">300 ms</output><input type="range" id="dohR" min="50" max="1500" step="50" value="300"></label>
+          <label class="check-inline"><input type="checkbox" id="dohOpt"> UI optimista</label>
+          <div><button class="btn btn-primary" id="dohBtn" type="button"><span class="btn-label">Enviar mensaje</span></button></div>
+          <div class="doh-wait" aria-hidden="true"><i id="dohBar"></i></div>
+          <ul class="doh-list" id="dohList" aria-label="Mensajes enviados"></ul>
+          <p class="live" id="dohLive" aria-live="polite"></p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================== EFECTOS ===================== -->
+    <section id="efectos" aria-labelledby="e-t">
+      <h2 id="e-t">Catálogo de efectos</h2>
+      <p class="lead">Regla: definir primero el arquetipo, usar un efecto solo si cumple una función, máximo uno o dos por proyecto y en un punto clave.</p>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Tipografía cinética</h3>
+          <p>El peso de cada letra cambia en ola gracias a una fuente variable. Funciona para una sola palabra clave, no para párrafos.</p>
+          <p class="use"><strong>Calza en:</strong> portafolios, marcas personales, landings de eventos.</p>
+        </div>
+        <div class="stage"><div class="kin" id="kin" aria-label="Benjamín">Benjamín</div><button class="btn" id="kinBtn" type="button" aria-pressed="false">Animar</button></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Acordeón de imágenes horizontal</h3>
+          <p>El panel en foco se expande y los demás ceden espacio. Pasa el cursor para previsualizar y haz clic para fijar uno. Cada panel debería llevar una foto real del proyecto.</p>
+          <p class="use"><strong>Calza en:</strong> e-commerce artesanal, portafolio de fotos, catálogo de productos.</p>
+        </div>
+        <div class="stage"><div class="acc" id="acc">
+          <button type="button"><span>Foto 1</span></button><button type="button"><span>Foto 2</span></button><button type="button"><span>Foto 3</span></button><button type="button"><span>Foto 4</span></button><button type="button"><span>Foto 5</span></button>
+        </div></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Parallax</h3>
+          <p>Capas que se mueven a distinta velocidad al hacer scroll (o al mover el cursor). Lo cercano se mueve más que lo lejano. Da profundidad, pero solo en una sección de apertura.</p>
+          <p class="use"><strong>Calza en:</strong> turismo, inmobiliarias, storytelling de marca.</p>
+        </div>
+        <div class="stage"><div class="px" id="px">
+          <div class="l0" data-depth="60"></div>
+          <div class="l3" data-depth="110">Haz scroll o mueve el cursor aquí</div>
+          <div class="l1" data-depth="-30"></div>
+          <div class="l2" data-depth="-90"></div>
+        </div></div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-text">
+          <h3>Figuras de partículas</h3>
+          <p>Cientos de puntos que se reorganizan para formar otra figura. Toca el lienzo para cambiar. Solo se anima mientras está en pantalla.</p>
+          <p class="use"><strong>Calza en:</strong> tecnología, IA, presentaciones de producto.</p>
+        </div>
+        <div class="stage"><canvas id="pm" aria-label="Partículas que forman letras; toca para cambiar" role="img"></canvas></div>
+      </article>
+
+      <h3 style="margin-top:28px">Los 10 efectos y cuándo vale la pena</h3>
+      <div class="fx-wrap"><table class="fx-table">
+        <thead><tr><th>Efecto</th><th>Calza en</th><th>¿Vale la pena?</th></tr></thead>
+        <tbody>
+          <tr><td>Parallax</td><td>Turismo, inmobiliaria, marca</td><td class="verdict depende">Depende: solo en la apertura</td></tr>
+          <tr><td>Tipografía cinética</td><td>Portafolio, eventos</td><td class="verdict si">Sí, en una palabra clave</td></tr>
+          <tr><td>Escena 3D interactiva</td><td>Producto físico, hardware</td><td class="verdict depende">Depende: costo alto de carga</td></tr>
+          <tr><td>Vista de despiece animada</td><td>Productos con piezas (ej. biombos)</td><td class="verdict si">Sí, si explica cómo se arma</td></tr>
+          <tr><td>Scrollytelling</td><td>Informes, historias de datos</td><td class="verdict depende">Depende: requiere guion</td></tr>
+          <tr><td>Acordeón de imágenes</td><td>Catálogos, galerías</td><td class="verdict si">Sí, con fotos reales</td></tr>
+          <tr><td>Galería curva 3D</td><td>Portafolio creativo</td><td class="verdict depende">Depende: no en e-commerce</td></tr>
+          <tr><td>Navegación jugable 3D</td><td>Portafolio experimental</td><td class="verdict no">Rara vez: dificulta encontrar info</td></tr>
+          <tr><td>Figuras de partículas</td><td>Tecnología, IA</td><td class="verdict depende">Depende: solo como cabecera</td></tr>
+          <tr><td>Agua y ondas</td><td>Spa, bebidas, náutica</td><td class="verdict no">Rara vez: muy decorativo</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ===================== MÉTODO ===================== -->
+    <section id="metodo" aria-labelledby="mt-t">
+      <h2 id="mt-t">Método: documentar antes de programar con IA</h2>
+      <p class="lead">Antes de la primera línea de código, ocho documentos le dan contexto fijo al agente y evitan que invente requisitos, dependencias o reglas.</p>
+      <ol class="docs">
+        <li><code>PRD.md</code><span>Qué se construye, para quién y qué queda fuera.</span></li>
+        <li><code>DESIGN_SYSTEM.md</code><span>Paleta, tipografía, espacios, componentes y estados.</span></li>
+        <li><code>ARCHITECTURE.md</code><span>Stack, carpetas y cómo viaja un dato de punta a punta.</span></li>
+        <li><code>DATABASE.md</code><span>Modelo de datos, relaciones y reglas de integridad.</span></li>
+        <li><code>SECURITY.md</code><span>Quién entra, quién puede qué, secretos y validaciones.</span></li>
+        <li><code>CODE_STYLE.md</code><span>Convenciones, nombres y patrones permitidos.</span></li>
+        <li><code>TESTING.md</code><span>Qué no puede fallar nunca y cómo se comprueba.</span></li>
+        <li><code>AGENTS.md</code><span>Cómo debe trabajar la IA: leer, planear, cambio pequeño, comprobar.</span></li>
+      </ol>
+    </section>
+
+    <!-- ===================== CHECKLIST ===================== -->
+    <section id="checklist" aria-labelledby="c-t">
+      <h2 id="c-t">Checklists antes de publicar</h2>
+      <p class="lead">Tres revisiones: visual, seguridad y técnica. El avance se guarda en este navegador.</p>
+      <div class="chk-group" id="grpPulido">
+        <h3>Pulido visual</h3>
+        <div class="chk-progress">
+          <div class="chk-bar" aria-hidden="true"><i></i></div>
+          <span class="mono chk-count" aria-live="polite"></span>
+          <button class="btn" id="guides" type="button" aria-pressed="false">Mostrar guías de alineación</button>
+          <button class="btn chk-reset" type="button">Desmarcar</button>
+        </div>
+        <ul class="chk"></ul>
+      </div>
+      <div class="chk-group" id="grpSec">
+        <h3>Seguridad</h3>
+        <p class="note">Riesgos típicos de una app hecha con IA. En Django, <code>python manage.py check --deploy</code> revisa gran parte de forma automática.</p>
+        <div class="chk-progress">
+          <div class="chk-bar" aria-hidden="true"><i></i></div>
+          <span class="mono chk-count" aria-live="polite"></span>
+          <button class="btn chk-reset" type="button">Desmarcar</button>
+        </div>
+        <ul class="chk"></ul>
+      </div>
+      <div class="chk-group" id="grpSeo">
+        <h3>Técnico y SEO</h3>
+        <div class="chk-progress">
+          <div class="chk-bar" aria-hidden="true"><i></i></div>
+          <span class="mono chk-count" aria-live="polite"></span>
+          <button class="btn chk-reset" type="button">Desmarcar</button>
+        </div>
+        <ul class="chk"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <span>Bitácora de interfaz · Benjamín Nicovani</span>
+  <span class="mono" id="fps" title="Cuadros por segundo de esta página (checklist #2)">— fps</span>
+</footer>
+
+<script>
+(() => {
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+                  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+  /* ---------- Tema: se expande desde el punto pulsado ---------- */
+  const themeBtn = $('#theme'), themeLabel = $('#theme-label');
+  function paintTheme(){
+    const dark = root.dataset.theme === 'dark';
+    themeBtn.classList.toggle('done', dark);
+    themeBtn.setAttribute('aria-pressed', dark);
+    themeLabel.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+    $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--paper').trim() || '#F1F2EC';
+  }
+  function setTheme(t){ root.dataset.theme = t; store.set('bit-theme', t); paintTheme(); }
+  paintTheme();
+  themeBtn.addEventListener('click', e => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    if (!document.startViewTransition || reduce) { setTheme(next); return; }
+    const x = e.clientX || innerWidth - 60, y = e.clientY || 30;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => setTheme(next));
+    vt.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' }));
+  });
+
+  /* ---------- Arquetipo ---------- */
+  const arq = $('#arq');
+  arq.value = root.dataset.arq;
+  arq.addEventListener('change', () => { root.dataset.arq = arq.value; store.set('bit-arq', arq.value); paintTheme(); radius(); });
+
+  /* ---------- Índice activo ---------- */
+  const tocLinks = $$('.toc a');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) tocLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id)); });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  $$('main section[id]').forEach(s => io.observe(s));
+
+  /* ---------- Identidad vs genérica ---------- */
+  $$('#identidad .seg button').forEach(b => b.addEventListener('click', () => {
+    $$('#identidad .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#compare').dataset.mode = b.dataset.mode;
+    if (b.dataset.mode === 'own') { $('#antiWhy').hidden = true; $$('.anti li, .generic .hit, .generic.hit').forEach(x => x.classList.remove('hit')); }
+  }));
+  // Cada elemento del antipatrón explica qué vicio es y por qué evitarlo
+  (function(){
+    const why = {
+      neon: ['Fondo oscuro con neón', 'es la estética por defecto de las landings hechas con IA; no dice nada del proyecto.'],
+      pill: ['Pastilla sobre el título', 'el “✨ Nuevo” no informa nada y empuja el título hacia abajo.'],
+      font: ['Inter y Geist', 'son correctas, pero están en todas partes: con ellas la web no tiene voz propia.'],
+      italic: ['Palabra en cursiva en el título', 'la palabra destacada con degradado es un recurso gastado que no aporta significado.'],
+      mkt: ['Marketing genérico', '“todo-en-uno para equipos modernos” sirve para cualquier producto; no dice qué hace este.'],
+      glass: ['Efecto cristal', 'el desenfoque de fondo decora pero baja el contraste y la legibilidad.'],
+      big: ['Cifras gigantes inventadas', 'un “10x” sin fuente resta credibilidad. Solo cifras reales y verificables.'],
+      fake: ['Actividad ficticia', 'comparaciones o logros sin respaldo; si no es un dato verdadero, no va.'],
+      grad: ['Degradados decorativos', 'el degradado en botones no ayuda a decidir; el color debe comunicar la acción principal.'],
+      arrows: ['Flechas repetidas', 'poner “→” en todos los botones les quita fuerza; úsala solo donde indique avance.'],
+      hero2: ['Cabecera XL con 2 botones', 'dos llamadas iguales compiten entre sí (ley de Hick). Mejor una acción principal clara.']
+    };
+    const gen = $('#compare .generic'), out = $('#antiWhy');
+    function show(el){
+      const k = el.dataset.a; if (!why[k]) return;
+      $$('.generic .hit, .generic.hit, .anti li.hit').forEach(x => x.classList.remove('hit'));
+      el.classList.add('hit'); const li = $(`.anti li[data-a="${k}"]`); if (li) li.classList.add('hit');
+      out.hidden = false; out.innerHTML = `<b>${why[k][0]}:</b> ${why[k][1]}`;
+    }
+    gen.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el) show(el); });
+    gen.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.a) { e.preventDefault(); show(e.target); } });
+  })();
+
+  /* ---------- Radio concéntrico ---------- */
+  function radius(){
+    const R = +$('#rR').value, P = +$('#rP').value, B = +$('#rB').value;
+    $('#oR').textContent = R; $('#oP').textContent = P; $('#oB').textContent = B;
+    const inner = Math.max(4, R - P - B);
+    [['#boxOk','#inOk',inner],['#boxBad','#inBad',R]].forEach(([o,i,ri]) => {
+      const ob = $(o); ob.style.borderRadius = R + 'px'; ob.style.padding = P + 'px'; ob.style.borderWidth = B + 'px';
+      $(i).style.borderRadius = ri + 'px';
+    });
+    $('#rF').textContent = `max(4, ${R} − ${P} − ${B}) = ${inner}px`;
+  }
+  ['#rR','#rP','#rB'].forEach(s => $(s).addEventListener('input', radius)); radius();
+
+  /* ---------- Pulso ---------- */
+  const pulseBtn = $('#pulseBtn'); let pulseT;
+  pulseBtn.addEventListener('click', () => {
+    pulseBtn.classList.remove('pulse'); void pulseBtn.offsetWidth; pulseBtn.classList.add('pulse');
+    pulseBtn.querySelector('.btn-label').textContent = 'Guardado';
+    $('#pulseLive').textContent = 'Cambios guardados.';
+    clearTimeout(pulseT);
+    pulseT = setTimeout(() => { pulseBtn.querySelector('.btn-label').textContent = 'Guardar cambios'; $('#pulseLive').textContent = ''; }, 1600);
+  });
+
+  /* ---------- Expandir ---------- */
+  $$('.expand-head').forEach(h => h.addEventListener('click', () => {
+    const li = h.parentElement, open = !li.classList.contains('open');
+    li.classList.toggle('open', open); h.setAttribute('aria-expanded', open);
+  }));
+
+  /* ---------- Copiar con crossfade ---------- */
+  const copyBtn = $('#copyBtn'); let copyT;
+  copyBtn.addEventListener('click', () => {
+    try { navigator.clipboard && navigator.clipboard.writeText('pip install django'); } catch(e){}
+    copyBtn.classList.add('done'); $('#copyLive').textContent = 'Copiado al portapapeles.';
+    clearTimeout(copyT); copyT = setTimeout(() => { copyBtn.classList.remove('done'); $('#copyLive').textContent = ''; }, 1500);
+  });
+
+  /* ---------- Rebote en el borde del scroll ---------- */
+  (function(){
+    const el = $('#bounce'), inner = el.firstElementChild; let off = 0, t, y0 = null;
+    const atTop = () => el.scrollTop <= 0;
+    const atBot = () => Math.ceil(el.scrollTop + el.clientHeight) >= el.scrollHeight;
+    const apply = () => { inner.style.transition = 'none'; inner.style.transform = `translateY(${off}px)`; };
+    const release = () => { inner.style.transition = 'transform 480ms var(--ease-spring)'; inner.style.transform = 'translateY(0)'; off = 0; };
+    if (reduce) return;
+    el.addEventListener('wheel', e => {
+      if ((atTop() && e.deltaY < 0) || (atBot() && e.deltaY > 0)) {
+        e.preventDefault();
+        off = Math.max(-56, Math.min(56, off - e.deltaY * 0.25)); apply();
+        clearTimeout(t); t = setTimeout(release, 120);
+      }
+    }, { passive: false });
+    el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      const dy = e.touches[0].clientY - y0;
+      if ((atTop() && dy > 0) || (atBot() && dy < 0)) { e.preventDefault(); off = Math.sign(dy) * Math.min(56, Math.abs(dy) * 0.35); apply(); }
+    }, { passive: false });
+    el.addEventListener('touchend', () => { y0 = null; release(); });
+  })();
+
+  /* ---------- Revelar con máscara ---------- */
+  const revealStage = $('#revealStage');
+  function replayReveal(){
+    revealStage.classList.add('reset'); revealStage.classList.remove('play');
+    void revealStage.offsetWidth; revealStage.classList.remove('reset');
+    requestAnimationFrame(() => revealStage.classList.add('play'));
+  }
+  new IntersectionObserver((en, obs) => { if (en[0].isIntersecting) { replayReveal(); obs.disconnect(); } }, { threshold: .5 }).observe(revealStage);
+  $('#revealBtn').addEventListener('click', replayReveal);
+
+  /* ---------- UI optimista ---------- */
+  (function(){
+    const btn = $('#favBtn'), live = $('#favLive'); let fav = false, req = 0;
+    const render = () => { btn.setAttribute('aria-pressed', fav); btn.textContent = fav ? '★ En favoritos' : '☆ Marcar como favorito'; };
+    btn.addEventListener('click', () => {
+      const prev = fav, id = ++req; fav = !fav; render();
+      live.textContent = 'Actualizado al instante · enviando al servidor…';
+      setTimeout(() => {
+        if (id !== req) return;
+        if ($('#favFail').checked) {
+          fav = prev; render(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+          live.textContent = 'No se pudo guardar. Se revirtió el cambio.';
+        } else live.textContent = 'Confirmado por el servidor (simulado, 900 ms).';
+      }, 900);
+    });
+  })();
+
+  /* ---------- Stepper ---------- */
+  (function(){
+    const steps = $$('#stepper .st'), bars = $$('#stepper .bar i'); let cur = 0, busy = false;
+    $('#stepNext').addEventListener('click', () => {
+      if (busy || cur >= steps.length - 1) return; busy = true;
+      const bar = bars[cur]; bar.style.transform = 'scaleX(1)';
+      const done = () => { cur++; steps[cur].classList.add('on'); busy = false; };
+      if (reduce) done(); else bar.addEventListener('transitionend', done, { once: true });
+    });
+    $('#stepReset').addEventListener('click', () => { cur = 0; busy = false; bars.forEach(b => b.style.transform = 'scaleX(0)'); steps.forEach((s,i) => s.classList.toggle('on', i === 0)); });
+  })();
+
+  /* ---------- Skeleton ---------- */
+  $('#skBtn').addEventListener('click', () => {
+    const sk = $('#sk'); sk.classList.add('loading'); sk.setAttribute('aria-busy','true');
+    setTimeout(() => { sk.classList.remove('loading'); sk.removeAttribute('aria-busy'); }, 1300);
+  });
+
+  /* ---------- Validación en vivo ---------- */
+  (function(){
+    const rules = { len: v => v.length >= 8, up: v => /[A-ZÁÉÍÓÚÑ]/.test(v), num: v => /\d/.test(v), sym: v => /[^A-Za-z0-9áéíóúñÁÉÍÓÚÑ]/.test(v) };
+    $('#pw').addEventListener('input', e => {
+      const v = e.target.value; let n = 0;
+      $$('#pwRules li').forEach(li => { const ok = rules[li.dataset.rule](v); li.classList.toggle('done', ok); n += ok; });
+      $('#pwStr').textContent = 'Seguridad: ' + (v ? ['débil','débil','aceptable','buena','fuerte'][n] : 'sin evaluar') + (v ? ` (${n} de 4 requisitos)` : '');
+    });
+  })();
+
+  /* ---------- Swipe ---------- */
+  (function(){
+    const MAX = 144;
+    function collapse(el){
+      const h = el.offsetHeight;
+      el.animate([{ height: h + 'px', opacity: 1, marginBottom: '8px' }, { height: '0px', opacity: 0, marginBottom: '0px' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => { el.hidden = true; if (!$$('.swipe-row:not([hidden])').length) $('#swipeEmpty').hidden = false; };
+    }
+    $$('.swipe-row').forEach(row => {
+      const fg = row.querySelector('.swipe-fg'), more = row.querySelector('.more');
+      let x0 = 0, base = 0, dx = 0, drag = false;
+      const snap = to => { base = dx = to; fg.style.transition = 'transform 280ms var(--ease-spring)'; fg.style.transform = `translateX(${to}px)`; more.setAttribute('aria-expanded', to !== 0); };
+      fg.addEventListener('pointerdown', e => { if (e.target === more) return; drag = true; x0 = e.clientX; fg.setPointerCapture(e.pointerId); fg.style.transition = 'none'; });
+      fg.addEventListener('pointermove', e => { if (!drag) return; dx = Math.min(0, Math.max(-MAX - 20, base + e.clientX - x0)); fg.style.transform = `translateX(${dx}px)`; });
+      const end = () => { if (!drag) return; drag = false; snap(dx < -MAX / 2 ? -MAX : 0); };
+      fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
+      more.addEventListener('click', () => snap(base === 0 ? -MAX : 0));
+      row.querySelectorAll('.swipe-actions button').forEach(b => b.addEventListener('click', () => collapse(row)));
+      row._reset = () => { row.hidden = false; snap(0); };
+    });
+    $('#swipeReset').addEventListener('click', () => { $$('.swipe-row').forEach(r => r._reset()); $('#swipeEmpty').hidden = true; });
+  })();
+
+  /* ---------- Mantener para confirmar ---------- */
+  (function(){
+    const b = $('#holdBtn'), label = b.querySelector('.btn-label'), live = $('#holdLive'); let t = null, done = false;
+    const start = () => { if (done || t) return; b.classList.add('holding'); live.textContent = 'Mantén presionado…'; t = setTimeout(confirm, 1200); };
+    const cancel = () => { if (done || !t) return; clearTimeout(t); t = null; b.classList.remove('holding'); live.textContent = 'Cancelado: soltaste antes de tiempo.'; };
+    function confirm(){
+      t = null; done = true; label.textContent = 'Eliminado'; live.textContent = 'Registro eliminado.';
+      b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+      setTimeout(() => { done = false; b.classList.remove('holding'); label.textContent = 'Mantén para eliminar'; live.textContent = ''; }, 1800);
+    }
+    b.addEventListener('pointerdown', start);
+    ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, cancel));
+    b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+    b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  })();
+
+  /* ---------- Barra en selección ---------- */
+  (function(){
+    const area = $('#selArea'), bar = $('#selBar');
+    function update(){
+      const s = getSelection();
+      if (!s.rangeCount || s.isCollapsed || !area.contains(s.anchorNode) || !area.contains(s.focusNode) || bar.contains(s.anchorNode)) { bar.classList.remove('show'); return; }
+      const r = s.getRangeAt(0).getBoundingClientRect(), a = area.getBoundingClientRect(), half = bar.offsetWidth / 2 + 6;
+      const left = Math.min(a.width - half, Math.max(half, r.left + r.width / 2 - a.left));
+      bar.style.left = left + 'px'; bar.style.top = (r.top - a.top) + 'px'; bar.classList.add('show');
+    }
+    document.addEventListener('selectionchange', () => requestAnimationFrame(update));
+    bar.addEventListener('pointerdown', e => e.preventDefault());
+    bar.addEventListener('click', e => {
+      const act = e.target.dataset.act, s = getSelection(); if (!act || !s.rangeCount) return;
+      if (act === 'copy') { try { navigator.clipboard.writeText(s.toString()); } catch(err){} }
+      if (act === 'mark') { const rg = s.getRangeAt(0), m = document.createElement('mark'); try { rg.surroundContents(m); } catch(err){ m.appendChild(rg.extractContents()); rg.insertNode(m); } }
+      s.removeAllRanges(); bar.classList.remove('show');
+    });
+  })();
+
+  /* ---------- Partículas ---------- */
+  function burst(x, y){
+    if (reduce) return;
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('span'); p.className = 'particle';
+      p.style.left = x + 'px'; p.style.top = y + 'px'; document.body.appendChild(p);
+      const a = Math.PI * 2 * i / 10 + Math.random() * .4, d = 18 + Math.random() * 16;
+      p.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+                 { transform: `translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px)) scale(.3)`, opacity: 0 }],
+                { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => p.remove();
+    }
+  }
+  $$('.tasks input').forEach(c => c.addEventListener('change', () => {
+    if (!c.checked) return; const r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+  }));
+
+  /* ---------- Arrastrar varios (pila con contador) ---------- */
+  (function(){
+    const src = $('#mdSrc'), drop = $('#mdDrop'), dropList = drop.querySelector('ul');
+    let ghost = null, startX = 0, startY = 0, pressed = null, dragging = false;
+    const selected = () => $$('.md-item[aria-selected="true"]');
+    const toggle = it => it.setAttribute('aria-selected', it.getAttribute('aria-selected') !== 'true');
+    function moveTo(list){ selected().forEach(it => { it.setAttribute('aria-selected','false'); it.classList.remove('dragging'); list.appendChild(it); }); }
+    function moveSelected(){ selected().forEach(it => { const to = it.parentElement === src ? dropList : src; it.setAttribute('aria-selected','false'); to.appendChild(it); }); }
+    function cleanup(){
+      $$('.md-item.dragging').forEach(s => s.classList.remove('dragging'));
+      $$('.md-ghost').forEach(g => g.remove()); ghost = null; drop.classList.remove('over');
+      pressed = null; dragging = false;
+    }
+    function makeGhost(items){
+      $$('.md-ghost').forEach(g => g.remove());
+      ghost = document.createElement('div'); ghost.className = 'md-ghost';
+      items.slice(0,3).reverse().forEach((it, i, arr) => {
+        const c = document.createElement('div'); c.className = 'gc'; c.textContent = items[0].textContent.trim();
+        const k = arr.length - 1 - i; c.style.transform = `translate(${k*5}px, ${k*5}px) rotate(${k*2.5}deg)`;
+        ghost.appendChild(c);
+      });
+      const b = document.createElement('span'); b.className = 'badge'; b.textContent = items.length; ghost.appendChild(b);
+      document.body.appendChild(ghost);
+    }
+    const inside = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+    const overDrop = (x, y) => inside(drop, x, y);
+    document.addEventListener('pointerdown', e => {
+      const it = e.target.closest('.md-item'); if (!it || e.button > 0) return;
+      e.preventDefault(); // evita que el navegador seleccione texto o inicie su propio arrastre
+      it.focus({ preventScroll: true });
+      pressed = it; startX = e.clientX; startY = e.clientY; dragging = false; it.setPointerCapture(e.pointerId);
+    });
+    document.addEventListener('pointermove', e => {
+      if (!pressed) return;
+      if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+        dragging = true;
+        if (pressed.getAttribute('aria-selected') !== 'true') { selected().forEach(s => s.setAttribute('aria-selected','false')); pressed.setAttribute('aria-selected','true'); }
+        const items = selected(); items.forEach(s => s.classList.add('dragging')); makeGhost(items);
+      }
+      if (dragging) { ghost.style.transform = `translate(${e.clientX + 8}px, ${e.clientY + 8}px)`; drop.classList.toggle('over', overDrop(e.clientX, e.clientY)); }
+    });
+    document.addEventListener('pointerup', e => {
+      if (!pressed) return;
+      if (!dragging) { toggle(pressed); pressed = null; return; }
+      // soltar en la carpeta = guardar; soltar fuera de ella = sacar y devolver a la lista
+      if (overDrop(e.clientX, e.clientY)) moveTo(dropList); else moveTo(src);
+      cleanup();
+    });
+    // si el navegador interrumpe el gesto (cambio de ventana, menú, arrastre nativo), no deja fantasmas
+    document.addEventListener('pointercancel', () => { if (pressed) cleanup(); });
+    addEventListener('blur', () => { if (pressed) cleanup(); });
+    $('#mdSrc').parentElement.addEventListener('dragstart', e => e.preventDefault());
+    drop.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
+    src.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
+    $('#mdMove').addEventListener('click', moveSelected);
+  })();
+
+  /* ---------- Estado vacío ---------- */
+  (function(){
+    const list = $('#notif'), empty = $('#empty');
+    const data = ['Nuevo ticket asignado', 'Respaldo semanal completado', 'Reunión de unidad a las 15:00'];
+    function render(){
+      empty.hidden = true; list.innerHTML = '';
+      data.forEach(t => { const li = document.createElement('li'); li.innerHTML = `<span>${t}</span><button type="button" aria-label="Descartar: ${t}">Descartar</button>`; list.appendChild(li); });
+    }
+    list.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const li = b.parentElement;
+      li.animate([{ height: li.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', borderWidth: '0px' }],
+                 { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => {
+        li.remove();
+        if (!list.children.length) { empty.hidden = false; empty.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+      };
+    });
+    $('#notifReset').addEventListener('click', render); render();
+  })();
+
+  /* ---------- Hick ---------- */
+  (function(){
+    const opts = ['Inicio','Perfil','Tickets','Inventario','Reportes','Usuarios','Red','Respaldos','Ajustes','Ayuda','Mensajes','Salir'];
+    const groups = { 'Trabajo': ['Tickets','Inventario','Reportes','Red'], 'Administración': ['Usuarios','Respaldos','Ajustes'], 'Cuenta': ['Perfil','Mensajes','Ayuda','Salir'] };
+    function render(mode){
+      const h = $('#hick');
+      h.innerHTML = mode === 'flat' ? opts.map(o => `<span class="opt">${o}</span>`).join('')
+        : Object.entries(groups).map(([g, l]) => `<div class="group"><b>${g}</b>${l.map(o => `<span class="opt">${o}</span>`).join('')}</div>`).join('');
+    }
+    $$('[data-hick]').forEach(b => b.addEventListener('click', () => { $$('[data-hick]').forEach(x => x.setAttribute('aria-pressed', x === b)); render(b.dataset.hick); }));
+    render('flat');
+  })();
+
+  /* ---------- Doherty ---------- */
+  (function(){
+    const r = $('#dohR'), o = $('#dohO'), live = $('#dohLive'), btn = $('#dohBtn'), list = $('#dohList'), bar = $('#dohBar');
+    let n = 0, busy = false;
+    r.addEventListener('input', () => o.textContent = r.value + ' ms');
+    function item(text){
+      const li = document.createElement('li'); li.innerHTML = `<span>${text}</span><small></small>`;
+      list.prepend(li); while (list.children.length > 3) list.lastElementChild.remove(); return li;
+    }
+    btn.addEventListener('click', () => {
+      if (busy) return;
+      const ms = +r.value, opt = $('#dohOpt').checked, t0 = performance.now(), text = `Mensaje ${++n}`;
+      if (opt) {
+        const li = item(text); li.className = 'pending'; li.querySelector('small').textContent = '';
+        live.textContent = `${text}: en pantalla al instante; esperando al servidor…`;
+        setTimeout(() => {
+          const real = Math.round(performance.now() - t0);
+          li.className = 'ok'; li.querySelector('small').textContent = `✓ confirmado en ${real} ms`;
+          live.textContent = `${text}: lo viste en 0 ms; el servidor confirmó en ${real} ms sin bloquearte.`;
+        }, ms);
+        return;
+      }
+      busy = true; btn.disabled = true; btn.querySelector('.btn-label').textContent = 'Enviando…';
+      live.textContent = `${text}: esperando respuesta del servidor…`;
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
+      bar.style.transition = `transform ${ms}ms linear`; bar.style.transform = 'scaleX(1)';
+      setTimeout(() => {
+        const real = Math.round(performance.now() - t0);
+        busy = false; btn.disabled = false; btn.querySelector('.btn-label').textContent = 'Enviar mensaje';
+        bar.style.transition = 'opacity 200ms'; bar.style.transform = 'scaleX(0)';
+        const li = item(text); li.className = 'ok'; li.querySelector('small').textContent = `apareció en ${real} ms`;
+        live.textContent = `${text}: apareció en ${real} ms · ` + (ms < 400 ? 'se siente inmediata.' : 'se percibe la espera; aquí conviene UI optimista.');
+      }, ms);
+    });
+  })();
+
+  /* ---------- Tipografía cinética ---------- */
+  (function(){
+    const k = $('#kin'), b = $('#kinBtn');
+    k.innerHTML = [...k.textContent].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+    b.addEventListener('click', () => { const on = !k.classList.contains('play'); k.classList.toggle('play', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Detener' : 'Animar'; });
+  })();
+
+  /* ---------- Acordeón de imágenes ---------- */
+  (function(){
+    const bs = $$('#acc button'); const pin = b => bs.forEach(x => x.setAttribute('aria-pressed', x === b));
+    bs.forEach(b => b.addEventListener('click', () => pin(b))); pin(bs[0]);
+  })();
+
+  /* ---------- Parallax (scroll + cursor) ---------- */
+  (function(){
+    if (reduce) return;
+    const px = $('#px'), layers = $$('[data-depth]', px); let ticking = false, mx = 0, my = 0;
+    function upd(){
+      const r = px.getBoundingClientRect(); const prog = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      layers.forEach(l => { const d = +l.dataset.depth; l.style.transform = `translate3d(${mx * d * .25}px, ${prog * d + my * d * .15}px, 0)`; }); ticking = false;
+    }
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
+    layers.forEach(l => l.style.transition = 'transform 120ms linear');
+    addEventListener('scroll', req, { passive: true });
+    px.addEventListener('pointermove', e => { const r = px.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - .5; my = (e.clientY - r.top) / r.height - .5; req(); });
+    px.addEventListener('pointerleave', () => { mx = my = 0; req(); });
+    upd();
+  })();
+
+  /* ---------- Partículas que forman figuras ---------- */
+  (function(){
+    const cv = $('#pm'), ctx = cv.getContext('2d'); const shapes = ['UI', 'UX', 'BJN'];
+    let W = 0, H = 0, si = 0, pts = [], visible = false, raf = 0, N = 0;
+    function sample(txt){
+      const o = document.createElement('canvas'); o.width = W; o.height = H; const c = o.getContext('2d');
+      c.font = `800 ${Math.floor(H * .6)}px "Bricolage Grotesque", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(txt, W / 2, H / 2 + H * .04);
+      const d = c.getImageData(0, 0, W, H).data, out = [], step = Math.max(4, Math.round(W / 120));
+      for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 128) out.push([x, y]);
+      return out;
+    }
+    function setShape(i, burst){
+      let t = sample(shapes[i]); if (!t.length) return;
+      if (!N) N = Math.max(...shapes.map(sh => sample(sh).length));
+      while (pts.length < N) pts.push({ x: W / 2 + (Math.random() - .5) * W * .6, y: H / 2 + (Math.random() - .5) * H * .6, vx: 0, vy: 0, tx: 0, ty: 0, k: .05 + Math.random() * .05 });
+      // cantidad fija: los puntos sobrantes se reparten sobre la misma figura (sin puntos sueltos)
+      const targets = t.slice(); while (targets.length < N) targets.push(t[Math.floor(Math.random() * t.length)]);
+      if (targets.length > N) targets.length = N;
+      // asignar por posición horizontal: cada punto viaja a un destino cercano
+      targets.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const order = pts.slice().sort((a, b) => a.x - b.x);
+      order.forEach((p, j) => { p.tx = targets[j][0] + (Math.random() - .5); p.ty = targets[j][1] + (Math.random() - .5);
+        if (burst) { p.vx += (Math.random() - .5) * 6; p.vy += (Math.random() - .5) * 6; } });
+      if (reduce) pts.forEach(p => { p.x = p.tx; p.y = p.ty; });
+    }
+    function resize(){
+      const dpr = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect();
+      W = Math.max(1, Math.floor(r.width)); H = Math.max(1, Math.floor(r.height)); N = 0; pts = [];
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); setShape(si); draw();
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
+      pts.forEach(p => { p.vx = (p.vx + (p.tx - p.x) * p.k) * .78; p.vy = (p.vy + (p.ty - p.y) * p.k) * .78; p.x += p.vx; p.y += p.vy; ctx.fillRect(p.x, p.y, 2.4, 2.4); });
+    }
+    function loop(){ draw(); if (visible && !reduce) raf = requestAnimationFrame(loop); }
+    new IntersectionObserver(en => { visible = en[0].isIntersecting; cancelAnimationFrame(raf); if (visible) loop(); }).observe(cv);
+    cv.addEventListener('click', () => { si = (si + 1) % shapes.length; setShape(si, true); if (reduce) draw(); });
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(resize);
+  })();
+
+  /* ---------- Checklists ---------- */
+  (function(){
+    const pulido = [
+      ['Mínimas líneas de alineación distintas', 'Usa “Mostrar guías” y cuenta los bordes izquierdos diferentes.'],
+            ['Animaciones a 24 fps o más', 'Mira el contador del pie de página o el panel Performance de DevTools.'],
+      ['Grises teñidos con la paleta', 'Ningún gris puro (#888); los neutros llevan un poco del acento.'],
+      ['Botones y etiquetas no se parten en móvil', 'Revisa a 360 px de ancho; usa white-space: nowrap.'],
+      ['Atenuaciones con curva suave, sin corte duro', 'Solo funcionales; nada de degradados decorativos.'],
+      ['Cero con barra en fuentes de código', 'font-feature-settings: "zero" en la fuente mono.'],
+      ['Atenuar superposiciones como grupo', 'Opacidad en el contenedor, no en cada hijo.'],
+      ['Resaltados con contraste claro', 'Verifica contraste AA (4,5:1 en texto normal).'],
+      ['Usar el sistema de diseño del proyecto', 'Todo color, radio y espaciado sale de variables.'],
+      ['Anillo de foco visible', 'Navega con Tab por toda la página.'],
+      ['Sin scroll horizontal', 'Prueba a 320 px; overflow-x: clip en body como red de seguridad.'],
+      ['Sin texto delgado en tamaños chicos', 'Peso mínimo 400 bajo 14 px.'],
+      ['Estado con palabras o íconos, no solo color', 'Pon la página en escala de grises y revisa si se entiende.'],
+      ['Pantallas completas con svh/dvh, no vh', 'Evita saltos por la barra del navegador móvil.'],
+      ['Sombras teñidas del color del fondo', 'Nada de rgba(0,0,0,…) sobre fondos de color.'],
+      ['Comillas colgantes en citas', 'hanging-punctuation: first, o text-indent negativo.']
+    ];
+    const seo = [
+      ['Favicon', 'Visible en la pestaña y al guardar en favoritos.'],
+      ['Meta title y description por página', 'Título único bajo ~60 caracteres; descripción de ~150.'],
+      ['Imagen Open Graph', 'URL absoluta de 1200×630. Prueba con el inspector de publicaciones de LinkedIn.'],
+      ['Diseño responsive', 'Revisa a 320, 375, 768 y 1280 px.'],
+      ['LCP menor a 2,5 s', 'Mídelo con PageSpeed Insights o Lighthouse.'],
+      ['Imágenes en WebP o AVIF', 'Con width y height para no mover el layout.'],
+      ['Página 404 propia', 'Que ofrezca volver al inicio.'],
+      ['HTTPS', 'Sin avisos de “no seguro” ni recursos mixtos.'],
+      ['sitemap.xml', 'Con las URL públicas y enlazado desde robots.txt.'],
+      ['robots.txt bien configurado', 'Que no bloquee el sitio entero (Disallow: /).'],
+      ['llms.txt (opcional)', 'Es una propuesta, no un estándar. Solo si suma.']
+    ];
+    function setup(id, items, key){
+      const g = $(id), ul = $('.chk', g), bar = $('.chk-bar i', g), count = $('.chk-count', g);
+      let saved = {}; try { saved = JSON.parse(store.get(key) || '{}'); } catch(e){}
+      ul.innerHTML = items.map(([t, d], i) => `<li><label><input type="checkbox" data-i="${i}" ${saved[i] ? 'checked' : ''}><span><b>${i + 1}. ${t}</b><small>${d}</small></span></label></li>`).join('');
+      const upd = () => {
+        const n = $$('input:checked', ul).length;
+        count.textContent = `${n} de ${items.length} revisados` + (n === items.length ? ' · listo' : '');
+        bar.style.transform = `scaleX(${n / items.length})`;
+      };
+      ul.addEventListener('change', e => { saved[e.target.dataset.i] = e.target.checked; store.set(key, JSON.stringify(saved)); upd(); });
+      $('.chk-reset', g).addEventListener('click', () => { saved = {}; store.set(key, '{}'); $$('input', ul).forEach(c => c.checked = false); upd(); });
+      upd();
+    }
+    setup('#grpPulido', pulido, 'bit-chk2');
+    setup('#grpSeo', seo, 'bit-seo');
+    const seguridad = [
+      ['API key expuesta', 'Claves en variables de entorno; .env en .gitignore; nunca en el frontend.'],
+      ['Contraseña débil', 'Largo mínimo y validadores (AUTH_PASSWORD_VALIDATORS).'],
+      ['Secuestro de sesión', 'Cookies Secure, HttpOnly y SameSite; renovar la sesión al iniciar sesión.'],
+      ['Robo de cookies', 'Escapar todo lo que se muestra (contra XSS) y definir una CSP.'],
+      ['Admin sin contraseña', '@login_required, permisos por rol y cambiar la ruta /admin/.'],
+      ['Backdoor', 'Revisar el código generado por IA: sin rutas ni usuarios de prueba ocultos.'],
+      ['Inyección SQL', 'ORM o consultas parametrizadas; nunca concatenar texto.'],
+      ['Base de datos sin RLS', 'En Supabase, activar Row Level Security en todas las tablas.'],
+      ['Bucket público', 'Almacenamiento privado y archivos con URLs firmadas.'],
+      ['Fuga de datos', 'Devolver solo los campos necesarios; DEBUG=False en producción.'],
+      ['Prompt injection', 'La entrada del usuario es dato, no instrucción; la IA sin acceso a datos sensibles.'],
+      ['Paquete infectado', 'Verificar el nombre exacto, fijar versiones y correr pip-audit / npm audit.'],
+      ['Bugs', 'Pruebas y revisión de código antes de desplegar.'],
+      ['DDoS y bots', 'Rate limiting, CAPTCHA en formularios y Cloudflare delante.'],
+      ['Man in the middle', 'Solo HTTPS y HSTS activado.'],
+      ['Back attack', 'Cerrar puertos que no se usan y revisar logs.'],
+      ['Clickjacking', 'X-Frame-Options: DENY (Django lo trae activo).'],
+      ['Ransomware', 'Respaldos automáticos fuera del servidor y restauración probada.'],
+      ['Phishing y suplantación', '2FA; publicar solo dominios y perfiles oficiales.'],
+      ['Caballo de Troya', 'No ejecutar archivos ni instaladores de origen dudoso.']
+    ];
+    setup('#grpSec', seguridad, 'bit-sec');
+    const g = $('#guides'); g.addEventListener('click', () => { const on = document.body.classList.toggle('guides'); g.setAttribute('aria-pressed', on); g.textContent = on ? 'Ocultar guías' : 'Mostrar guías de alineación'; });
+  })();
+
+
+  /* ---------- Odómetro ---------- */
+  (function(){
+    const el = $('#odo'), price = { 3: 89700, 4: 119600, 5: 149500 };
+    const DIG = 6; // columnas fijas: los dígitos nunca se recrean, siempre giran
+    const tpl = ['$', 'd', 'd', 'd', '.', 'd', 'd', 'd'];
+    el.innerHTML = tpl.map(c => c === 'd'
+      ? `<span class="d"><span>${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}<i></i></span></span>`
+      : `<span>${c}</span>`).join('');
+    const cols = [...el.querySelectorAll('.d')];
+    cols.forEach((c, i) => c.firstElementChild.style.transitionDelay = (DIG - 1 - i) * 40 + 'ms');
+    function render(n, instant){
+      const digits = String(n).padStart(DIG, ' ');
+      cols.forEach((c, i) => {
+        const ch = digits[i], pos = ch === ' ' ? 10 : +ch, inner = c.firstElementChild;
+        if (instant) inner.style.transition = 'none';
+        inner.style.transform = `translateY(-${pos}em)`;
+        c.classList.toggle('blank', ch === ' ');
+        if (instant) { void inner.offsetWidth; inner.style.transition = ''; }
+      });
+      el.setAttribute('aria-label', 'Total $' + n.toLocaleString('es-CL'));
+    }
+    $$('.odo-opts .btn').forEach(b => b.addEventListener('click', () => {
+      $$('.odo-opts .btn').forEach(x => x.setAttribute('aria-pressed', x === b)); render(price[b.dataset.p]);
+    }));
+    render(price[3], true);
+  })();
+
+  /* ---------- Avisos apilados ---------- */
+  (function(){
+    const box = $('#toasts'), msgs = ['Respaldo completado', 'Pedido recibido', 'Ticket asignado', 'Cambios guardados', 'Archivo subido'];
+    let n = 0, open = false;
+    function layout(){
+      const ts = [...box.children].reverse();
+      const h = ts[0] ? ts[0].offsetHeight : 0, vis = Math.min(ts.length, 3);
+      ts.forEach((t, i) => {
+        const y = open ? i * (h + 8) : i * 10, s = open ? 1 : 1 - i * .05;
+        t.style.transform = `translateY(${y}px) scale(${s})`; t.style.opacity = i > 2 ? 0 : 1; t.style.zIndex = 10 - i;
+      });
+      box.style.height = (open ? vis * h + (vis - 1) * 8 : h + (vis - 1) * 10) + 'px';
+    }
+    function add(){
+      const t = document.createElement('div'); t.className = 'toast';
+      t.innerHTML = `<span>${msgs[n++ % msgs.length]}</span><small>ahora</small>`;
+      t.style.transform = 'translateY(-12px)'; t.style.opacity = 0; box.appendChild(t);
+      while (box.children.length > 4) box.firstElementChild.remove();
+      requestAnimationFrame(() => requestAnimationFrame(layout));
+    }
+    box.addEventListener('pointerenter', () => { open = true; layout(); });
+    box.addEventListener('pointerleave', () => { open = false; layout(); });
+    box.addEventListener('focus', () => { open = true; layout(); });
+    box.addEventListener('blur', () => { open = false; layout(); });
+    $('#toastAdd').addEventListener('click', add);
+    add(); add(); add();
+  })();
+
+  /* ---------- Check que se dibuja ---------- */
+  (function(){
+    const w = $('#checkDraw'), b = $('#checkBtn'), live = $('#checkLive'); let t;
+    b.addEventListener('click', () => {
+      w.classList.remove('on'); void w.offsetWidth; w.classList.add('on');
+      live.textContent = 'Pedido confirmado.'; clearTimeout(t);
+      t = setTimeout(() => { w.classList.remove('on'); live.textContent = ''; }, 2200);
+    });
+  })();
+
+  /* ---------- Carrusel con profundidad ---------- */
+  (function(){
+    const box = $('#depth'), cards = $$('.card', box); let cur = 1;
+    function render(){
+      cards.forEach((c, i) => {
+        const off = i - cur, a = Math.abs(off);
+        c.style.transform = `translateX(${off * 62}%) scale(${1 - Math.min(a, 2) * .16})`;
+        c.style.filter = a ? `blur(${Math.min(a, 2) * 1.5}px)` : 'none';
+        c.style.opacity = a > 2 ? 0 : 1 - a * .2; c.style.zIndex = 10 - a;
+        c.setAttribute('aria-current', a === 0); c.tabIndex = a === 0 ? 0 : -1;
+      });
+    }
+    const go = i => { cur = Math.max(0, Math.min(cards.length - 1, i)); render(); };
+    cards.forEach((c, i) => c.addEventListener('click', () => go(i)));
+    $('#depthPrev').addEventListener('click', () => go(cur - 1));
+    $('#depthNext').addEventListener('click', () => go(cur + 1));
+    box.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { go(cur - 1); cards[cur].focus(); } if (e.key === 'ArrowRight') { go(cur + 1); cards[cur].focus(); } });
+    render();
+  })();
+
+  /* ---------- Menú push back ---------- */
+  (function(){
+    const ph = $('#phone'), b = $('#phBtn'), links = $$('.ph-menu a', ph);
+    b.addEventListener('click', () => {
+      const open = ph.classList.toggle('open'); b.setAttribute('aria-expanded', open);
+      b.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú'); links.forEach(a => a.tabIndex = open ? 0 : -1);
+    });
+    links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); b.click(); }));
+  })();
+
+  /* ---------- Kebab popover ---------- */
+  (function(){
+    const k = $('#kebab'), m = $('#kmenu'), dots = $$('.dots i', k), icons = $$('.ki', m), items = $$('button', m);
+    function open(){
+      m.classList.add('show'); k.setAttribute('aria-expanded', 'true');
+      if (!reduce) icons.forEach((ic, i) => {
+        const a = dots[i].getBoundingClientRect(), b = ic.getBoundingClientRect();
+        ic.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(.5)` }, { transform: 'none' }],
+                   { duration: 300, delay: i * 30, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+      });
+      items[0].focus();
+    }
+    function close(focus){ m.classList.remove('show'); k.setAttribute('aria-expanded', 'false'); if (focus) k.focus(); }
+    k.addEventListener('click', () => k.getAttribute('aria-expanded') === 'true' ? close() : open());
+    items.forEach(b => b.addEventListener('click', () => close(true)));
+    m.addEventListener('keydown', e => {
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') close(true);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+    document.addEventListener('pointerdown', e => { if (!$('#kebabWrap').contains(e.target)) close(); });
+  })();
+
+  /* ---------- Fold down ---------- */
+  (function(){
+    const f = $('#fold'), b = $('#foldBtn'), links = $$('#foldList a');
+    b.addEventListener('click', () => { const o = f.classList.toggle('open'); b.setAttribute('aria-expanded', o); links.forEach(a => a.tabIndex = o ? 0 : -1); });
+  })();
+
+  /* ---------- Command palette ---------- */
+  (function(){
+    const back = document.createElement('div'); back.className = 'cmdk-back';
+    back.innerHTML = `<div class="cmdk" role="dialog" aria-modal="true" aria-label="Buscar en la bitácora">
+      <input type="text" id="cmdkIn" placeholder="Buscar sección o demo…" aria-controls="cmdkList" autocomplete="off">
+      <ul id="cmdkList" role="listbox"></ul></div>`;
+    document.body.appendChild(back);
+    const input = $('#cmdkIn'), list = $('#cmdkList'); let res = [], sel = 0, last = null;
+    const entries = () => [...$$('main section[id]').map(s => ({ t: s.querySelector('h2,h1').textContent, s: 'Sección', el: s })),
+                           ...$$('main article.demo h3').map(h => ({ t: h.textContent, s: h.closest('section').querySelector('h2').textContent, el: h.closest('article') }))];
+    const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function render(){
+      const q = norm(input.value.trim());
+      res = entries().filter(e => !q || norm(e.t).includes(q)).slice(0, 8); sel = 0;
+      list.innerHTML = res.length ? res.map((e, i) => `<li role="option" style="--i:${i}" aria-selected="${i === 0}" data-i="${i}"><span>${e.t}</span><small>${e.s}</small></li>`).join('')
+                                  : '<li aria-disabled="true"><span>Sin resultados</span></li>';
+    }
+    function mark(){ $$('li', list).forEach((li, i) => li.setAttribute('aria-selected', i === sel)); }
+    function go(i){ const e = res[i]; if (!e) return; hide(); e.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+    function show(){ last = document.activeElement; back.classList.add('show'); input.value = ''; render(); input.focus(); }
+    function hide(){ back.classList.remove('show'); last && last.focus({ preventScroll: true }); }
+    $('#cmdkBtn').addEventListener('click', show);
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); back.classList.contains('show') ? hide() : show(); } });
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(res.length - 1, sel + 1); mark(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
+      if (e.key === 'Enter') go(sel);
+      if (e.key === 'Escape') hide();
+    });
+    list.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) go(+li.dataset.i); });
+    back.addEventListener('pointerdown', e => { if (e.target === back) hide(); });
+  })();
+
+  /* ---------- Contador de FPS ---------- */
+  (function(){
+    const el = $('#fps'); let frames = 0, last = performance.now();
+    (function tick(now){ frames++; if (now - last >= 1000) { el.textContent = `${Math.round(frames * 1000 / (now - last))} fps`; frames = 0; last = now; } requestAnimationFrame(tick); })(last);
+  })();
+})();
+</script>
+<script>
+/* Indicador deslizante para los selectores segmentados (.seg): un solo "pulgar" que viaja al botón activo */
+(() => {
+  const segs = [...document.querySelectorAll('.seg')];
+  function place(seg, instant){
+    const t = seg.querySelector('.seg-thumb'), on = seg.querySelector('button[aria-pressed="true"]');
+    if (!t || !on) return;
+    if (instant) t.style.transition = 'none';
+    t.style.width = on.offsetWidth + 'px'; t.style.height = on.offsetHeight + 'px';
+    t.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    if (instant) { void t.offsetWidth; t.style.transition = ''; }
+  }
+  segs.forEach(seg => {
+    const t = document.createElement('span'); t.className = 'seg-thumb'; t.setAttribute('aria-hidden', 'true'); seg.prepend(t);
+    new MutationObserver(() => place(seg)).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
+  });
+  const all = instant => segs.forEach(s => place(s, instant));
+  addEventListener('resize', () => all(true));
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => all(true));
+  all(true);
+})();
+</script>
+</body>
+</html>

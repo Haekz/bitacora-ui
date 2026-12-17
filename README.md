@@ -8,7 +8,9 @@ Es un sitio **estático**: un solo `index.html`, sin dependencias ni build. Tien
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | La bitácora completa (HTML + CSS + JS) |
+| `index.html` | La bitácora completa (HTML + CSS + JS), versión base |
+| `variantes/uiverse.html` | Misma bitácora con componentes táctiles estilo Uiverse (CSS puro) |
+| `variantes/watermelon.html` | Misma bitácora con estética de app estilo Watermelon UI y movimiento con resorte estilo 60fps |
 | `404.html` | Página de error propia; GitHub Pages la usa sola |
 | `og-image.png` | Imagen de vista previa al compartir (1200×630) |
 | `robots.txt` y `sitemap.xml` | Indexación en buscadores |
@@ -50,6 +52,10 @@ Nota: en una página de proyecto (`usuario.github.io/repo`), los buscadores leen
 ## Alternativa: Cloudflare Pages
 
 Cloudflare → Workers & Pages → Create → Pages → conectar el repo de GitHub. Sin comando de build, carpeta de salida `/`. Queda en `bitacora-ui.pages.dev` (en ese caso, cambia las URL y el enlace de `404.html` a `/`).
+
+## Versiones
+
+Las variantes se generan desde `index.html`: comparten contenido y solo agregan su capa de estilos y animación al final del `<style>` y del `<body>`. Si cambias el contenido de la base, pide regenerar las variantes para que sigan iguales.
 
 ## Cómo agregar una demo nueva
 
