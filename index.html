@@ -308,6 +308,7 @@ blockquote cite{display:block;font:500 .85rem var(--font-body);color:var(--muted
 .pw-rules li.done{color:var(--ok)}
 .pw-strength{font-size:.88rem;font-weight:600}
 
+.swipe-row[hidden]{display:none}
 .swipe-row{position:relative;overflow:hidden;border-radius:var(--r-in);border:1px solid var(--line);margin-bottom:8px;background:color-mix(in oklab, var(--ink) 6%, var(--paper))}
 .swipe-actions{position:absolute;inset:0 0 0 auto;display:flex}
 .swipe-actions button{width:72px;border:0;font:600 .82rem var(--font-body);cursor:pointer;color:#fff}
@@ -338,10 +339,11 @@ mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inheri
 
 .md{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:520px){.md{grid-template-columns:1fr}}
-.md-list,.md-drop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.md-list,.md-drop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-height:40px}
 .md-item{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);cursor:pointer;user-select:none;touch-action:none;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;transition:opacity .15s, border-color .15s}
 .md-item[aria-selected="true"]{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 10%, var(--paper))}
-.md-item[aria-selected="true"]::after{content:"seleccionado";font-size:.75rem;font-weight:600;color:var(--accent)}
+.md-item{min-width:0}
+.md-item[aria-selected="true"]::after{content:"✓";font-size:.75rem;font-weight:600;color:var(--accent)}
 .md-item.dragging{opacity:.35}
 .md-drop{border:2px dashed var(--line);border-radius:var(--r-in);padding:10px;min-height:150px;transition:border-color .15s, background .15s}
 .md-drop.over{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 7%, transparent)}
@@ -371,6 +373,15 @@ mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inheri
 .doh label{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:.9rem}
 .doh input[type=range]{accent-color:var(--accent);grid-column:1/-1}
 .doh label.check-inline{display:inline-flex;grid-template-columns:none}
+.doh-wait{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.doh-wait i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.doh-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-height:118px;align-content:start}
+.doh-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--paper);font-size:.9rem;animation:rise 200ms var(--ease-out)}
+.doh-list li small{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.doh-list li.pending{opacity:.7}
+.doh-list li.pending small::before{content:"enviando… "}
+.doh-list li.ok small{color:var(--ok)}
+.doh-list:empty::before{content:"Todavía no envías mensajes.";color:var(--muted);font-size:.88rem;padding:8px 2px}
 
 /* ---------- Efectos ---------- */
 .kin{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2rem,7vw,3.6rem);line-height:1;color:var(--accent);margin:8px 0;font-weight:300}
@@ -380,6 +391,8 @@ mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inheri
 .acc{display:flex;gap:6px;height:220px}
 .acc button{all:unset;flex:1;position:relative;border-radius:var(--r-in);overflow:hidden;cursor:pointer;transition:flex 420ms var(--ease-out);min-width:0;display:flex;align-items:flex-end}
 .acc button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acc button[aria-pressed="true"]{flex:4}
+.acc:hover button[aria-pressed="true"]:not(:hover){flex:1}
 .acc button:hover,.acc button:focus-visible{flex:4}
 .acc span{padding:10px;font-weight:600;font-size:.85rem;color:#fff;white-space:nowrap;background:color-mix(in oklab, #000 45%, transparent);margin:8px;border-radius:4px}
 .acc button:nth-child(1){background:color-mix(in oklab, var(--accent) 70%, #1b1b1b)}
@@ -433,12 +446,13 @@ mark{background:color-mix(in oklab, var(--accent) 28%, transparent);color:inheri
 .fan:hover .av:not(:first-child),.fan:focus-visible .av:not(:first-child){margin-left:6px}
 .fan .av:hover{transform:translateY(-3px)}
 
-.toasts{position:relative;height:190px}
-.toast{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-in);box-shadow:var(--shadow);font-size:.9rem;transition:transform 300ms var(--ease-out), opacity 300ms var(--ease-out)}
+.toasts{position:relative;height:60px;transition:height 300ms var(--ease-out)}
+.toast{position:absolute;left:0;right:0;top:0;transform-origin:top center;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-in);box-shadow:var(--shadow);font-size:.9rem;transition:transform 300ms var(--ease-out), opacity 300ms var(--ease-out)}
 .toast small{color:var(--muted);font-family:var(--font-mono);font-size:.75rem}
 
 .check-draw{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.check-draw svg{width:56px;height:56px;color:var(--ok)}
+.check-draw svg{width:56px;height:56px;color:var(--ok);opacity:0;transition:opacity 150ms}
+.check-draw.on svg{opacity:1}
 .check-draw circle{stroke-dasharray:151;stroke-dashoffset:151}
 .check-draw path{stroke-dasharray:30;stroke-dashoffset:30}
 .check-draw.on circle{stroke-dashoffset:0;transition:stroke-dashoffset 380ms var(--ease-out)}
@@ -809,6 +823,8 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
         <div class="stage" id="swipeStage">
           <div class="swipe-row"><div class="swipe-actions"><button class="a1" type="button">Archivar</button><button class="a2" type="button">Eliminar</button></div><div class="swipe-fg"><span>Solicitud de mouse nuevo</span><button class="more" type="button" aria-expanded="false">Más</button></div></div>
           <div class="swipe-row"><div class="swipe-actions"><button class="a1" type="button">Archivar</button><button class="a2" type="button">Eliminar</button></div><div class="swipe-fg"><span>Revisión de punto de red</span><button class="more" type="button" aria-expanded="false">Más</button></div></div>
+          <p class="empty" id="swipeEmpty" hidden><strong>Bandeja vacía</strong>Archivaste o eliminaste todo.</p>
+          <button class="btn" id="swipeReset" type="button" style="margin-top:4px">Restaurar</button>
         </div>
       </article>
 
@@ -849,7 +865,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
       <article class="demo">
         <div class="demo-text">
           <h3>Elevar al arrastrar y pila con contador</h3>
-          <p>Selecciona varios archivos (clic) y arrastra uno: se elevan (escala y sombra) y se agrupan en una pila con el número de elementos.</p>
+          <p>Selecciona varios archivos (clic) y arrastra uno: se elevan (escala y sombra) y se agrupan en una pila con el número de elementos. Funciona en ambas direcciones.</p>
           <p class="use"><strong>Úsalo en:</strong> gestores de archivos, tableros kanban, galerías.</p>
         </div>
         <div class="stage">
@@ -862,7 +878,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
             </ul>
             <div class="md-drop" id="mdDrop"><p>Carpeta “Archivo 2026”</p><ul></ul></div>
           </div>
-          <button class="btn" id="mdMove" type="button" style="margin-top:12px">Mover seleccionados</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="mdMove" type="button">Mover seleccionados</button><button class="btn" id="mdReset" type="button">Restaurar</button></div>
         </div>
       </article>
 
@@ -918,7 +934,7 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       <article class="demo">
         <div class="demo-text">
           <h3>Avisos apilados que se expanden</h3>
-          <p>Los avisos recientes se apilan como cartas; al pasar el cursor se separan para leerlos todos. Máximo tres visibles.</p>
+          <p>El más reciente queda arriba y los anteriores se apilan detrás; al pasar el cursor (o enfocar con Tab) se separan para leerlos. Máximo tres visibles.</p>
           <p class="use"><strong>Úsalo en:</strong> notificaciones del sistema, confirmaciones en serie.</p>
         </div>
         <div class="stage">
@@ -1066,12 +1082,15 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       <article class="demo">
         <div class="demo-text">
           <h3>Umbral de Doherty</h3>
-          <p>Bajo 400 ms la respuesta se siente inmediata. Mueve la latencia y compara; activa la UI optimista para ver cómo se oculta la espera.</p>
+          <p>Bajo 400 ms la respuesta se siente inmediata. Envía un mensaje con distintas latencias y compara cuándo aparece en pantalla.</p>
+          <p class="use"><strong>Sin UI optimista:</strong> el mensaje aparece recién cuando responde el servidor. <strong>Con UI optimista:</strong> aparece al instante como “enviando…” y luego se confirma.</p>
         </div>
         <div class="stage doh">
           <label for="dohR">Latencia del servidor <output class="mono" id="dohO">300 ms</output><input type="range" id="dohR" min="50" max="1500" step="50" value="300"></label>
           <label class="check-inline"><input type="checkbox" id="dohOpt"> UI optimista</label>
-          <div><button class="btn btn-primary" id="dohBtn" type="button">Enviar</button></div>
+          <div><button class="btn btn-primary" id="dohBtn" type="button"><span class="btn-label">Enviar mensaje</span></button></div>
+          <div class="doh-wait" aria-hidden="true"><i id="dohBar"></i></div>
+          <ul class="doh-list" id="dohList" aria-label="Mensajes enviados"></ul>
           <p class="live" id="dohLive" aria-live="polite"></p>
         </div>
       </article>
@@ -1094,10 +1113,10 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       <article class="demo">
         <div class="demo-text">
           <h3>Acordeón de imágenes horizontal</h3>
-          <p>El panel en foco se expande y los demás ceden espacio. Cada panel debería llevar una foto real del proyecto.</p>
+          <p>El panel en foco se expande y los demás ceden espacio. Pasa el cursor para previsualizar y haz clic para fijar uno. Cada panel debería llevar una foto real del proyecto.</p>
           <p class="use"><strong>Calza en:</strong> e-commerce artesanal, portafolio de fotos, catálogo de productos.</p>
         </div>
-        <div class="stage"><div class="acc">
+        <div class="stage"><div class="acc" id="acc">
           <button type="button"><span>Foto 1</span></button><button type="button"><span>Foto 2</span></button><button type="button"><span>Foto 3</span></button><button type="button"><span>Foto 4</span></button><button type="button"><span>Foto 5</span></button>
         </div></div>
       </article>
@@ -1105,14 +1124,14 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       <article class="demo">
         <div class="demo-text">
           <h3>Parallax</h3>
-          <p>Capas que se mueven a distinta velocidad al hacer scroll. Da profundidad, pero solo en una sección de apertura.</p>
+          <p>Capas que se mueven a distinta velocidad al hacer scroll (o al mover el cursor). Lo cercano se mueve más que lo lejano. Da profundidad, pero solo en una sección de apertura.</p>
           <p class="use"><strong>Calza en:</strong> turismo, inmobiliarias, storytelling de marca.</p>
         </div>
         <div class="stage"><div class="px" id="px">
-          <div class="l0" data-depth="30"></div>
-          <div class="l3" data-depth="70">Haz scroll en la página</div>
-          <div class="l1" data-depth="-20"></div>
-          <div class="l2" data-depth="-60"></div>
+          <div class="l0" data-depth="60"></div>
+          <div class="l3" data-depth="110">Haz scroll o mueve el cursor aquí</div>
+          <div class="l1" data-depth="-30"></div>
+          <div class="l2" data-depth="-90"></div>
         </div></div>
       </article>
 
@@ -1361,7 +1380,7 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     const MAX = 144;
     function collapse(el){
       const h = el.offsetHeight;
-      el.animate([{ height: h + 'px', opacity: 1, marginBottom: '8px' }, { height: '0px', opacity: 0, marginBottom: '0px' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => el.remove();
+      el.animate([{ height: h + 'px', opacity: 1, marginBottom: '8px' }, { height: '0px', opacity: 0, marginBottom: '0px' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => { el.hidden = true; if (!$$('.swipe-row:not([hidden])').length) $('#swipeEmpty').hidden = false; };
     }
     $$('.swipe-row').forEach(row => {
       const fg = row.querySelector('.swipe-fg'), more = row.querySelector('.more');
@@ -1373,7 +1392,9 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
       more.addEventListener('click', () => snap(base === 0 ? -MAX : 0));
       row.querySelectorAll('.swipe-actions button').forEach(b => b.addEventListener('click', () => collapse(row)));
+      row._reset = () => { row.hidden = false; snap(0); };
     });
+    $('#swipeReset').addEventListener('click', () => { $$('.swipe-row').forEach(r => r._reset()); $('#swipeEmpty').hidden = true; });
   })();
 
   /* ---------- Mantener para confirmar ---------- */
@@ -1435,7 +1456,8 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     let ghost = null, startX = 0, startY = 0, pressed = null, dragging = false;
     const selected = () => $$('.md-item[aria-selected="true"]');
     const toggle = it => it.setAttribute('aria-selected', it.getAttribute('aria-selected') !== 'true');
-    function moveSelected(){ selected().forEach(it => { it.setAttribute('aria-selected','false'); it.classList.remove('dragging'); dropList.appendChild(it); }); }
+    function moveTo(list){ selected().forEach(it => { it.setAttribute('aria-selected','false'); it.classList.remove('dragging'); list.appendChild(it); }); }
+    function moveSelected(){ selected().forEach(it => { const to = it.parentElement === src ? dropList : src; it.setAttribute('aria-selected','false'); to.appendChild(it); }); }
     function makeGhost(items){
       ghost = document.createElement('div'); ghost.className = 'md-ghost';
       items.slice(0,3).reverse().forEach((it, i, arr) => {
@@ -1446,7 +1468,8 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       const b = document.createElement('span'); b.className = 'badge'; b.textContent = items.length; ghost.appendChild(b);
       document.body.appendChild(ghost);
     }
-    function overDrop(x, y){ const r = drop.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+    const inside = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+    const overDrop = (x, y) => inside(drop, x, y);
     document.addEventListener('pointerdown', e => {
       const it = e.target.closest('.md-item'); if (!it) return;
       pressed = it; startX = e.clientX; startY = e.clientY; dragging = false; it.setPointerCapture(e.pointerId);
@@ -1464,12 +1487,14 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       if (!pressed) return;
       if (!dragging) toggle(pressed);
       else {
-        if (overDrop(e.clientX, e.clientY)) moveSelected();
+        if (overDrop(e.clientX, e.clientY)) moveTo(dropList); else if (inside(src, e.clientX, e.clientY)) moveTo(src);
         $$('.md-item.dragging').forEach(s => s.classList.remove('dragging'));
         ghost && ghost.remove(); ghost = null; drop.classList.remove('over');
       }
       pressed = null; dragging = false;
     });
+    drop.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
+    $('#mdReset').addEventListener('click', () => { $$('.md-item', drop).forEach(it => { it.setAttribute('aria-selected','false'); src.appendChild(it); }); });
     src.addEventListener('keydown', e => { const it = e.target.closest('.md-item'); if (it && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(it); } });
     $('#mdMove').addEventListener('click', moveSelected);
   })();
@@ -1508,14 +1533,37 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
 
   /* ---------- Doherty ---------- */
   (function(){
-    const r = $('#dohR'), o = $('#dohO'), live = $('#dohLive'), btn = $('#dohBtn');
+    const r = $('#dohR'), o = $('#dohO'), live = $('#dohLive'), btn = $('#dohBtn'), list = $('#dohList'), bar = $('#dohBar');
+    let n = 0, busy = false;
     r.addEventListener('input', () => o.textContent = r.value + ' ms');
+    function item(text){
+      const li = document.createElement('li'); li.innerHTML = `<span>${text}</span><small></small>`;
+      list.prepend(li); while (list.children.length > 3) list.lastElementChild.remove(); return li;
+    }
     btn.addEventListener('click', () => {
-      const ms = +r.value, t0 = performance.now();
-      if ($('#dohOpt').checked) { live.textContent = 'Enviado (respuesta inmediata en pantalla; el servidor confirma en segundo plano).'; return; }
-      btn.disabled = true; live.textContent = 'Procesando…';
-      setTimeout(() => { btn.disabled = false; const real = Math.round(performance.now() - t0);
-        live.textContent = `Respuesta en ${real} ms · ` + (ms < 400 ? 'se siente inmediata.' : 'se percibe la espera: usa UI optimista o un indicador de progreso.'); }, ms);
+      if (busy) return;
+      const ms = +r.value, opt = $('#dohOpt').checked, t0 = performance.now(), text = `Mensaje ${++n}`;
+      if (opt) {
+        const li = item(text); li.className = 'pending'; li.querySelector('small').textContent = '';
+        live.textContent = `${text}: en pantalla al instante; esperando al servidor…`;
+        setTimeout(() => {
+          const real = Math.round(performance.now() - t0);
+          li.className = 'ok'; li.querySelector('small').textContent = `✓ confirmado en ${real} ms`;
+          live.textContent = `${text}: lo viste en 0 ms; el servidor confirmó en ${real} ms sin bloquearte.`;
+        }, ms);
+        return;
+      }
+      busy = true; btn.disabled = true; btn.querySelector('.btn-label').textContent = 'Enviando…';
+      live.textContent = `${text}: esperando respuesta del servidor…`;
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
+      bar.style.transition = `transform ${ms}ms linear`; bar.style.transform = 'scaleX(1)';
+      setTimeout(() => {
+        const real = Math.round(performance.now() - t0);
+        busy = false; btn.disabled = false; btn.querySelector('.btn-label').textContent = 'Enviar mensaje';
+        bar.style.transition = 'opacity 200ms'; bar.style.transform = 'scaleX(0)';
+        const li = item(text); li.className = 'ok'; li.querySelector('small').textContent = `apareció en ${real} ms`;
+        live.textContent = `${text}: apareció en ${real} ms · ` + (ms < 400 ? 'se siente inmediata.' : 'se percibe la espera; aquí conviene UI optimista.');
+      }, ms);
     });
   })();
 
@@ -1526,21 +1574,32 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     b.addEventListener('click', () => { const on = !k.classList.contains('play'); k.classList.toggle('play', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Detener' : 'Animar'; });
   })();
 
-  /* ---------- Parallax ---------- */
+  /* ---------- Acordeón de imágenes ---------- */
+  (function(){
+    const bs = $$('#acc button'); const pin = b => bs.forEach(x => x.setAttribute('aria-pressed', x === b));
+    bs.forEach(b => b.addEventListener('click', () => pin(b))); pin(bs[0]);
+  })();
+
+  /* ---------- Parallax (scroll + cursor) ---------- */
   (function(){
     if (reduce) return;
-    const px = $('#px'), layers = $$('[data-depth]', px); let ticking = false;
+    const px = $('#px'), layers = $$('[data-depth]', px); let ticking = false, mx = 0, my = 0;
     function upd(){
       const r = px.getBoundingClientRect(); const prog = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-      layers.forEach(l => l.style.transform = `translate3d(0, ${prog * l.dataset.depth}px, 0)`); ticking = false;
+      layers.forEach(l => { const d = +l.dataset.depth; l.style.transform = `translate3d(${mx * d * .25}px, ${prog * d + my * d * .15}px, 0)`; }); ticking = false;
     }
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
+    layers.forEach(l => l.style.transition = 'transform 120ms linear');
+    addEventListener('scroll', req, { passive: true });
+    px.addEventListener('pointermove', e => { const r = px.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - .5; my = (e.clientY - r.top) / r.height - .5; req(); });
+    px.addEventListener('pointerleave', () => { mx = my = 0; req(); });
+    upd();
   })();
 
   /* ---------- Partículas que forman figuras ---------- */
   (function(){
     const cv = $('#pm'), ctx = cv.getContext('2d'); const shapes = ['UI', 'UX', 'BJN'];
-    let W = 0, H = 0, si = 0, pts = [], visible = false, raf = 0;
+    let W = 0, H = 0, si = 0, pts = [], visible = false, raf = 0, N = 0;
     function sample(txt){
       const o = document.createElement('canvas'); o.width = W; o.height = H; const c = o.getContext('2d');
       c.font = `800 ${Math.floor(H * .6)}px "Bricolage Grotesque", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -1549,26 +1608,33 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
       for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 128) out.push([x, y]);
       return out;
     }
-    function setShape(i){
-      const t = sample(shapes[i]); if (!t.length) return;
-      while (pts.length < t.length) pts.push({ x: Math.random() * W, y: Math.random() * H, tx: 0, ty: 0 });
-      pts.length = t.length;
-      pts.forEach((p, j) => { const q = t[j]; p.tx = q[0]; p.ty = q[1]; });
+    function setShape(i, burst){
+      let t = sample(shapes[i]); if (!t.length) return;
+      if (!N) N = Math.max(...shapes.map(sh => sample(sh).length));
+      while (pts.length < N) pts.push({ x: W / 2 + (Math.random() - .5) * W * .6, y: H / 2 + (Math.random() - .5) * H * .6, vx: 0, vy: 0, tx: 0, ty: 0, k: .05 + Math.random() * .05 });
+      // cantidad fija: los puntos sobrantes se reparten sobre la misma figura (sin puntos sueltos)
+      const targets = t.slice(); while (targets.length < N) targets.push(t[Math.floor(Math.random() * t.length)]);
+      if (targets.length > N) targets.length = N;
+      // asignar por posición horizontal: cada punto viaja a un destino cercano
+      targets.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const order = pts.slice().sort((a, b) => a.x - b.x);
+      order.forEach((p, j) => { p.tx = targets[j][0] + (Math.random() - .5); p.ty = targets[j][1] + (Math.random() - .5);
+        if (burst) { p.vx += (Math.random() - .5) * 6; p.vy += (Math.random() - .5) * 6; } });
       if (reduce) pts.forEach(p => { p.x = p.tx; p.y = p.ty; });
     }
     function resize(){
       const dpr = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect();
-      W = Math.max(1, Math.floor(r.width)); H = Math.max(1, Math.floor(r.height));
+      W = Math.max(1, Math.floor(r.width)); H = Math.max(1, Math.floor(r.height)); N = 0; pts = [];
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); setShape(si); draw();
     }
     function draw(){
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
-      pts.forEach(p => { p.x += (p.tx - p.x) * .09; p.y += (p.ty - p.y) * .09; ctx.fillRect(p.x, p.y, 2.4, 2.4); });
+      pts.forEach(p => { p.vx = (p.vx + (p.tx - p.x) * p.k) * .78; p.vy = (p.vy + (p.ty - p.y) * p.k) * .78; p.x += p.vx; p.y += p.vy; ctx.fillRect(p.x, p.y, 2.4, 2.4); });
     }
     function loop(){ draw(); if (visible && !reduce) raf = requestAnimationFrame(loop); }
     new IntersectionObserver(en => { visible = en[0].isIntersecting; cancelAnimationFrame(raf); if (visible) loop(); }).observe(cv);
-    cv.addEventListener('click', () => { si = (si + 1) % shapes.length; setShape(si); if (reduce) draw(); });
-    addEventListener('resize', resize);
+    cv.addEventListener('click', () => { si = (si + 1) % shapes.length; setShape(si, true); if (reduce) draw(); });
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(resize);
   })();
 
@@ -1654,15 +1720,17 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
     let n = 0, open = false;
     function layout(){
       const ts = [...box.children].reverse();
+      const h = ts[0] ? ts[0].offsetHeight : 0, vis = Math.min(ts.length, 3);
       ts.forEach((t, i) => {
-        const y = open ? -i * (t.offsetHeight + 8) : -i * 10, s = open ? 1 : 1 - i * .05;
+        const y = open ? i * (h + 8) : i * 10, s = open ? 1 : 1 - i * .05;
         t.style.transform = `translateY(${y}px) scale(${s})`; t.style.opacity = i > 2 ? 0 : 1; t.style.zIndex = 10 - i;
       });
+      box.style.height = (open ? vis * h + (vis - 1) * 8 : h + (vis - 1) * 10) + 'px';
     }
     function add(){
       const t = document.createElement('div'); t.className = 'toast';
       t.innerHTML = `<span>${msgs[n++ % msgs.length]}</span><small>ahora</small>`;
-      t.style.transform = 'translateY(16px)'; t.style.opacity = 0; box.appendChild(t);
+      t.style.transform = 'translateY(-12px)'; t.style.opacity = 0; box.appendChild(t);
       while (box.children.length > 4) box.firstElementChild.remove();
       requestAnimationFrame(() => requestAnimationFrame(layout));
     }
