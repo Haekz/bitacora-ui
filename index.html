@@ -528,8 +528,6 @@ kbd{font-size:.78rem;padding:1px 6px;border:1px solid var(--line);border-bottom-
 @media (max-width:420px){.docs li{grid-template-columns:1fr;gap:2px}}
 .chk-group+.chk-group{margin-top:36px}
 
-.back-map{position:fixed;left:16px;bottom:16px;z-index:30;box-shadow:var(--shadow)}
-.back-map[hidden]{display:none}
 footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
 </style>
 </head>
@@ -575,7 +573,6 @@ footer{border-top:1px solid var(--line);padding:24px 20px 40px;max-width:1180px;
     <section aria-labelledby="intro-t" style="padding-top:0">
       <h1 id="intro-t">Laboratorio personal de UI/UX</h1>
       <p class="lead">Referencia viva de las reglas de diseño que aplico en mis proyectos web. Cada sección tiene una demo que se puede tocar, cuándo usarla y el código clave. Cambia el <strong>arquetipo</strong> arriba para ver cómo los mismos componentes adoptan otra identidad, o busca cualquier demo con <kbd>Ctrl</kbd> <kbd>K</kbd>.</p>
-      <p style="margin:1rem 0 0"><a class="btn btn-primary" href="mapa.html">Explorar como mapa</a> <span class="note" style="margin-left:6px">Recorre las lecciones caminando por un pueblo.</span></p>
       <blockquote><p>“Lo que más se usa, menos se anima.”</p><cite>Regla de dosificación de animaciones</cite></blockquote>
       <details class="mobile-toc"><summary class="chip">Ir a una sección</summary>
         <p style="margin-top:8px"><a href="#identidad">Identidad</a> · <a href="#radio">Radio</a> · <a href="#micro">Microinteracciones</a> · <a href="#menus">Menús</a> · <a href="#leyes">Leyes UX</a> · <a href="#efectos">Efectos</a> · <a href="#metodo">Método</a> · <a href="#checklist">Checklists</a></p>
@@ -1209,7 +1206,6 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
   </main>
 </div>
 
-<a class="btn back-map" id="backMap" href="mapa.html" hidden>← Volver al mapa</a>
 <footer>
   <span>Bitácora de interfaz · Benjamín Nicovani</span>
   <span class="mono" id="fps" title="Cuadros por segundo de esta página (checklist #2)">— fps</span>
@@ -1223,9 +1219,6 @@ col.style.transform = `translateY(-${n}em)`</code></pre></details>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
                   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
-
-  /* ---------- Llegada desde el mapa ---------- */
-  if (new URLSearchParams(location.search).get('desde') === 'mapa') $('#backMap').hidden = false;
 
   /* ---------- Tema: se expande desde el punto pulsado ---------- */
   const themeBtn = $('#theme'), themeLabel = $('#theme-label');
